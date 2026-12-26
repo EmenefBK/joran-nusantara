@@ -271,7 +271,7 @@ for(let j of [0,1]){let b=obj(new T.CylinderGeometry(r*1.06,r*1.06,j?.012:.044,2
 function modal(html){if(document.pointerLockElement)document.exitPointerLock();$('pop').innerHTML=html+'<p><button onclick="this.parentNode.parentNode.close()">Tutup</button></p>';$('pop').showModal()}
 $('song').volume=.36;$('sound').onclick=async()=>{let a=$('song');if(a.paused)await a.play();else a.pause();$('sound').textContent=a.paused?'♫ Muzik':'Ⅱ Senyap'}
 $('time').onclick=()=>{d.hour=(d.hour+6)%24;save()}
-function change(s,m,b){state=s;age=0;held=false;$('msg').textContent=m;$('act').textContent=b;$('bars').innerHTML='';for(let id of ['floatToggle','shop','bait','rod'])$(id).disabled=s!='idle'}
+function change(s,m,b){state=s;age=0;held=false;$('msg').textContent=m;$('act').textContent=b;$('bars').innerHTML='';for(let id of ['floatToggle','shop','bait','rod'])$(id).disabled=s!='idle'||(id==='floatToggle'&&shrimp())}
 function idle(m='Tahan klik kanan, lepas untuk baling'){change('idle',m,'Baling umpan')}
 idle()
 let remaining=0,landing=0,revs=0,hookAt=0,started=false,reachHand=0,follow=0,wind=0
@@ -830,6 +830,7 @@ function walk(dt){if(keys.has('KeyQ')||keys.has('KeyE'))freeLook()
 function floatLabel(){
 let on=!shrimp()&&d.floatOn!==false,btn=$('floatToggle')
 btn.disabled=shrimp()
+btn.title=shrimp()?'Batu ladung · Dasar':'Tukar pelampung sebelum baling (P)'
 if(shrimp()){btn.removeAttribute('aria-pressed');btn.textContent='Batu ladung · Dasar';return}
 btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'✓ Pelampung · P':'Tanpa pelampung · P'
 }
