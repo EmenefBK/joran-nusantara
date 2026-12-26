@@ -298,9 +298,10 @@ dialog:has(.guide) p{margin-top:6px}
 @media(max-width:700px),(max-height:625px){
  #lens:not(.wide) :is(#rigSwitch,#floatToggle){min-width:52px}
 }
-#lens #floatToggle[aria-pressed]{font-size:0;padding:4px 0;position:relative}
+#lens #floatToggle{font-size:0;padding:4px 0;position:relative}
 #floatToggle[aria-pressed]::before{content:"";display:block;margin:auto;width:16px;height:28px;transform:rotate(28deg);background:radial-gradient(ellipse 3px 5px at 38% 39%,#fff9,transparent),radial-gradient(ellipse 7px 9px at center,#ff3824 98%,transparent) top/100% 100% no-repeat,linear-gradient(#ff3926 50%,#ffdf31 50%) center/3px 100% no-repeat}
 #floatToggle[aria-pressed]::after{content:"";position:absolute;top:50%;left:50%;width:14px;height:9px;background:linear-gradient(90deg,#dda700,#ffed50,#ffbf00);border-radius:0 0 50% 50%/0 0 100% 100%;transform-origin:top center;transform:translateX(-50%) rotate(28deg)}
 #floatToggle[aria-pressed=false]::before{filter:grayscale(1);opacity:.6}
 #floatToggle[aria-pressed=false]::after{width:30px;height:2px;border-radius:2px;background:ivory;transform:translateX(-50%) rotate(42deg);box-shadow:0 0 2px black}
-#lens #floatToggle:not([aria-pressed]){font-size:10px}
+#floatToggle:not([aria-pressed])::before{content:"";display:block;margin:auto;width:4px;height:4px;border:2px solid #c5d1d3;border-radius:50%}
+#floatToggle:not([aria-pressed])::after{content:"";display:block;margin:-2px auto 0;width:16px;height:22px;border-radius:50% 50% 46% 46%/72% 72% 30% 30%;background:linear-gradient(105deg,#566269 10%,#f2f7fa 36%,#a0b0b8 55%,#48565f 85%);box-shadow:inset 0 -2px 2px #17232b88,0 1px 2px #0006}
