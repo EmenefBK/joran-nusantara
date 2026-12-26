@@ -249,3 +249,9 @@ header>div:last-child button{padding:5px;font-size:10px}
  #stock.cards:has(.kit0,.kit4) .photo{max-width:clamp(64px,calc(50dvh - 220px),115px)}
  #stock.cards:has(.kit0,.kit4) em{margin-top:auto}
 }
+.guide strong{font-size:22px}
+.guide dl{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px 16px;text-align:left}
+.guide dt{color:#ffda91;background:#ffffff0d;border-radius:7px;padding:5px 8px;text-align:center}
+.guide dd{margin:0;font-weight:500}
+dialog:has(.guide){background:#08292c}
+dialog:has(.guide) p{text-align:right;margin:0}
