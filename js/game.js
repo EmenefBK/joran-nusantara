@@ -296,7 +296,9 @@ if(fighting){
  if(shrimp())gain*=.64
  gain/=1+kg*.039/force
 }
+const beforePull=remaining
 remaining=Math.max(fighting?landing+(hookAt-landing)*hp/100:landing,remaining-gain)
+if(!gear())slackLength+=beforePull-remaining
 }
 function meter(){
 if(shrimp()&&state==='wait'&&!held){
@@ -309,7 +311,7 @@ $('msg').textContent=remaining.toFixed(1)+' m · '+(held?label+'…':'Tahan klik
 
 function press(){
 if($('pop').open)return
-if(state==='idle'){setZoom(1);change('charge','Lepaskan untuk baling','Lepaskan');power=0;held=true}
+if(state==='idle'){if(zoomGoal>1)setZoom(1);change('charge','Lepaskan untuk baling','Lepaskan');power=0;held=true}
 else if(state==='wait')held=true
 else if(state==='bite'&&shrimp()&&age<1)idle('Terlalu awal! Tunggu tarikan kedua.')
 else if(state==='bite'){change('fight','Tahan klik kiri, lepas bila merah',gear()?'Karau':'Tarik tali');hp=100;stress=35;hookAt=remaining;started=false;wind=0;held=true}
@@ -317,7 +319,7 @@ else if(state==='fight')held=true}
 function release(){
 held=false;wind=0
 if(state==='charge'){
-castYaw=yaw;dist=range(power);origin.set(C.position.x,0,C.position.z);remaining=dist;landing=stopDistance();wind=0;wait=2+Math.random()*4;change('cast','Umpan melayang…','Balingan')
+castYaw=yaw;resetSlack();dist=range(power);origin.set(C.position.x,0,C.position.z);remaining=dist;landing=stopDistance();wind=0;wait=2+Math.random()*4;change('cast','Umpan melayang…','Balingan')
 }}
 let yaw=0,pitch=-.105,castYaw=0,touchLook=null,mouseHeld=null
 const surface=R.domElement,clamp=T.MathUtils.clamp,upAxis=new V(0,1,0)
@@ -364,7 +366,7 @@ onkeydown=e=>{if(e.code==='Space'&&!$('pop').open){e.preventDefault();if(!e.repe
 onkeyup=e=>{if(e.code==='Space')release()}
 const quietMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
 let tipFocus=0
-let tracking=true,closeLook=false,zoomGoal=1,zoomNow=1,viewY=0,viewX=-.105,manualUntil=0,oldPhase='idle'
+let tracking=true,closeLook=false,zoomGoal=.5,zoomNow=.5,viewY=0,viewX=-.105,manualUntil=0,oldPhase='idle'
 const wetPhase=()=>['wait','bite','fight'].includes(state)
 function sidePull(){return state==='fight'&&started?Math.min(.52,(hookAt-remaining)*.32,(remaining-landing)*.4)*Math.sin(age*2.25):0}
 function freeLook(){
@@ -374,8 +376,8 @@ function freeLook(){
  }
 }
 function setZoom(z){
- zoomGoal=clamp(z,1,8)
- if(zoomGoal===1)closeLook=false
+ zoomGoal=clamp(z,.5,8)
+ if(zoomGoal<=1)closeLook=false
 }
 function focusTarget(){tracking=true;manualUntil=0}
 $('camMode').onclick=()=>cameraKey('KeyZ')
@@ -383,7 +385,7 @@ function cameraKey(code){
  if(code==="KeyK"||code==="KeyC")tackle(code==="KeyC"?2:0)
  if(code==='KeyH')document.body.classList.toggle('clean')
  if(code==='KeyZ'){
- const next=zoomGoal>=4?1:Math.floor(zoomGoal)+1
+ const next=zoomGoal>=4?.5:Math.floor(zoomGoal)+1
  focusTarget();closeLook=next>1;setZoom(next)
  }
  if(code==='KeyF'){
@@ -407,12 +409,12 @@ surface.addEventListener('wheel',e=>{
 function cameraMotion(dt,p){
 const wet=wetPhase(),fight=state==='fight',fly=state==='cast'
 if(state!==oldPhase){
- if(fly){manualUntil=0;setZoom(1)}
- if(state==='idle'){if(t>=manualUntil&&tracking){yaw=castYaw;pitch=-.105}manualUntil=0;setZoom(1)}
+ if(fly){manualUntil=0;if(zoomGoal>1)setZoom(1)}
+ if(state==='idle'){if(t>=manualUntil&&tracking){yaw=castYaw;pitch=-.105}manualUntil=0;if(zoomGoal>1)setZoom(1)}
  oldPhase=state
 }
 const auto=tracking&&t>=manualUntil,near=Math.max(remaining,1),offsetX=sidePull()
-const watchBite=auto&&state==='bite'&&!closeLook&&zoomGoal===1
+const watchBite=auto&&state==='bite'&&!closeLook&&zoomGoal<=1
 const watchFloat=watchBite&&!shrimp()&&d.floatOn!==false
 let goalY=yaw,goalX=pitch,shake=0,roll=0
 if(auto&&fly){
@@ -441,7 +443,7 @@ const watchTip=watchBite&&shrimp()
 tipFocus+=((watchTip?1:0)-tipFocus)*(1-Math.exp(-dt*9))
 if(tipFocus<.001)tipFocus=0
 if(tipFocus>.999)tipFocus=1
-const targetZoom=zoomGoal+(watchFloat?1:tipFocus)*(quietMotion?.2:.8)
+const targetZoom=zoomGoal+(watchFloat?1:tipFocus)*((quietMotion?1.2:1.8)-Math.min(1,zoomGoal))
 zoomNow+=(targetZoom-zoomNow)*(1-Math.exp(-dt*(tipFocus?16:10)))
 if(Math.abs(targetZoom-zoomNow)<.001)zoomNow=targetZoom
 let base=2*Math.atan(Math.tan(40*Math.PI/180)/C.aspect)*180/Math.PI
@@ -454,7 +456,7 @@ C.rotation.set(viewPitch+.17*aim,viewY-.045*aim,roll,'YXZ')
 // Compensate manual lens zoom in camera space, including the line attachment.
 rodView.position.copy(p)
 rodView.rotation.set(viewPitch,viewY,0,'YXZ')
-const framing=Math.min(1,(1+(watchFloat?1:tipFocus)*(quietMotion?.2:.8))/zoomNow)
+const framing=Math.min(2,(1+(watchFloat?1:tipFocus)*(quietMotion?.2:.8))/zoomNow)
 rodView.scale.set(framing,framing,1)
 hands.visible=true
 let status=(tracking?(auto?'Auto':'Manual'): 'Bebas')+' · '+zoomNow.toFixed(1)+'×'
@@ -629,6 +631,37 @@ let visualTurns=0,pullCycle=0
 const handLine=new T.Line(new T.BufferGeometry().setFromPoints(Array.from({length:17},()=>new V())),new T.LineBasicMaterial({color:0xe0efe1,transparent:true,opacity:.84}))
 handLine.frustumCulled=false
 rig.add(handLine)
+// Keep deposited loops fixed to the deck, independent of camera zoom and rotation.
+let slackLength=0,laidLength=0,fallTime=0
+const loopPoints=Array.from({length:801},(_,i)=>{
+ const a=i*.14,r=.155+.028*Math.sin(a*.77)+.013*Math.sin(a*2.1)
+ return new V(r*Math.cos(a)+.098*Math.sin(a*.19),.519+.003*Math.sin(a*1.35),r*.84*Math.sin(a)+.071*Math.cos(a*.34))
+})
+const coilPath=new T.CatmullRomCurve3(loopPoints)
+coilPath.arcLengthDivisions=2400
+const coilLength=coilPath.getLength()
+const coil=new T.Mesh(new T.TubeGeometry(coilPath,1200,.0036,6,false),new T.MeshBasicMaterial({color:0xd3ded0}))
+const coilShade=coil.clone()
+coilShade.material=new T.MeshBasicMaterial({color:0x302113,transparent:true,opacity:.55})
+coil.visible=coilShade.visible=false
+S.add(coil,coilShade)
+function resetSlack(){
+ slackLength=laidLength=fallTime=0
+ coil.visible=coilShade.visible=false
+ const center=new V(-.68,0,-2.46).applyAxisAngle(upAxis,castYaw).add(C.position)
+ coil.position.set(clamp(center.x,-1.55,1.55),0,clamp(center.z,1.25,4.53))
+ coil.rotation.y=castYaw
+ coilShade.position.copy(coil.position).add(new V(.006,-.005,.005))
+ coilShade.rotation.y=castYaw
+}
+function laySlack(dt){
+ if(slackLength>0)fallTime+=dt
+ if(fallTime>.42)laidLength+=(slackLength-laidLength)*(1-Math.exp(-dt*7))
+ const count=Math.min(1200,Math.floor(1200*laidLength/coilLength))
+ coil.geometry.setDrawRange(0,count*36)
+ coil.visible=coilShade.visible=!gear()&&count>0
+ return coil.localToWorld(coilPath.getPointAt(count/1200))
+}
 const forearm=group(reel),wrist=new V(-.041,-.01,.072),elbow=new V(-.52,-.37,.49),axis=elbow.clone().sub(wrist).normalize()
 sleeve(forearm,new V(),elbow.clone().sub(wrist))
 
@@ -1016,6 +1049,7 @@ crank.rotation.x=ca
 rotor.rotation.z=-ca*4.8
 spool.position.z=-.012*Math.sin(ca*.425)
 // Follow the knob in reel space. Only roll the palm around its axle.
+const contact=laySlack(dt)
 handLine.visible=manual&&left.visible
 if(manual){
  // Draw the running line back, then slide the relaxed hand forward.
@@ -1029,12 +1063,20 @@ if(manual){
  // The line runs from the bamboo tip through the palm and hangs below it.
  const guide=end.clone().sub(start).applyQuaternion(rig.quaternion.clone().invert())
  const pinch=left.position.clone().addScaledVector(new V(-.34,-.48,.2),1-reach).add(new V(.012+.034*open,.016,0))
- const points=handLine.geometry.attributes.position
+ const palm=rig.localToWorld(pinch.clone())
+const drop=Math.min(1,fallTime/.42)**2
+const points=handLine.geometry.attributes.position
  for(let i=0;i<=16;i++){
   const q=i/10
   const a=i<=10?guide.clone().lerp(pinch,q):pinch.clone()
   if(i<=10)a.y-=(.04+.11*open)*4*q*(1-q)
-  else {const u=(i-10)/6;a.y-=u*(.62+.34*stroke);a.x+=.1*u*Math.sin(phase+u);a.z+=.11*u}
+  else {
+   const u=(i-10)/6*drop
+   a.copy(palm).lerp(contact,u*u)
+   a.y=T.MathUtils.lerp(palm.y,contact.y,1-(1-u)**2)
+   a.x+=.05*Math.sin(phase+u)*Math.sin(Math.PI*u)
+   rig.worldToLocal(a)
+  }
   points.setXYZ(i,a.x,a.y,a.z)
  }
  points.needsUpdate=true
