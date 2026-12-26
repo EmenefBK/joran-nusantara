@@ -28,13 +28,13 @@ button,select,.box{padding:8px}
 #hint{top:27%}
 }
 
-#walk{position:fixed;left:3%;bottom:22%;text-align:center;font-size:12px;font-weight:700;text-shadow:0 1px 4px #123}
-#walk button{padding:0;width:40px;height:38px;border-radius:10px;margin:2px;touch-action:none;background:#0b3032bb}
+#walk{position:fixed;left:3%;bottom:4%;text-align:center;font-size:12px;font-weight:700;text-shadow:0 1px 4px #123}
+#walk [data-dir]{padding:0;width:40px;height:38px;border-radius:10px;margin:2px;touch-action:none;background:#0b3032bb}
 #walk button:active{background:#bf8126}
-@media(max-width:700px){#walk{bottom:32%}
+@media(max-width:700px){footer{padding-left:120px}
 }
-@media(max-height:530px){#walk{bottom:36%}
-#walk button{height:28px;width:32px}
+@media(max-height:530px){#walk{bottom:4%}
+#walk [data-dir]{height:28px;width:32px}
 }
 header,footer,#stats,#msg,#bars{pointer-events:none}
 button,select{pointer-events:auto}
@@ -284,3 +284,12 @@ dialog:has(.guide) p{margin-top:6px}
 .guide .shortcuts dd{margin-right:14px}
 .guide .shortcuts dt{min-width:30px}
 @media(max-width:600px){.guide .shortcuts{display:grid;grid-template-columns:auto 1fr}}
+#walk{z-index:2;min-width:140px}
+#camMode{font-size:12px;margin:0 0 5px}
+#directions button{margin-bottom:0}
+@media(max-width:700px){
+ #walk{min-width:110px}
+ #walk [data-dir]{width:30px;height:31px}
+ #camMode{font-size:11px;padding:6px 8px}
+ #panel{padding:7px;font-size:12px}
+}
