@@ -459,7 +459,7 @@ rodView.rotation.set(viewPitch,viewY,0,'YXZ')
 const framing=Math.min(2,(1+(watchFloat?1:tipFocus)*(quietMotion?.2:.8))/zoomNow)
 rodView.scale.set(framing,framing,1)
 hands.visible=true
-let status=(tracking?(auto?'Auto':'Manual'): 'Bebas')+' · '+zoomNow.toFixed(1)+'×'
+let status=Number(zoomNow.toFixed(1))+'×'
 if($('camMode').textContent!==status)$('camMode').textContent=status
 }
 
