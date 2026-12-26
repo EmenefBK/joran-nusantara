@@ -240,7 +240,12 @@ header>div:last-child button{padding:5px;font-size:10px}
 .place10{background-image:url(../assets/udang/teluk.jpg)}
 .kit4{background-image:url(../assets/udang/joran.jpg)}
 .atlas6{background-image:url(../assets/udang/umpan.jpg)}
-#groups{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 12px}
-#groups button,#switchRod{font-size:13px;padding:6px 9px}
-#switchRod{margin-top:4px;color:#ffda91}
+#groups{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0 0 12px}
+#groups button{font-size:13px;padding:6px 9px}
 #album [hidden]{display:none}
+@media(min-width:800px){
+ #stock.cards:has(.kit0,.kit4){grid-template-columns:repeat(6,minmax(0,1fr));max-height:calc(100dvh - 220px)}
+ #stock.cards:has(.kit0,.kit4) button{min-width:0;line-height:1.25}
+ #stock.cards:has(.kit0,.kit4) .photo{max-width:clamp(64px,calc(50dvh - 220px),115px)}
+ #stock.cards:has(.kit0,.kit4) em{margin-top:auto}
+}
