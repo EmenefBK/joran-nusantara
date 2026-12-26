@@ -1,0 +1,246 @@
+
+*{box-sizing:border-box;touch-action:manipulation}
+body{margin:0;background:#20444b;color:ivory;font:15px system-ui;user-select:none;overflow:hidden}
+canvas{position:fixed;inset:0;z-index:-1}
+header,footer{position:fixed;left:3%;right:3%;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{top:4%;text-shadow:0 2px 6px #123}
+footer{bottom:4%;align-items:end}
+strong{font:italic bold 30px Georgia}
+small{display:block;letter-spacing:2px;font-weight:bold;font-size:11px;margin:6px 0;color:#ffd987}
+button,select,.box,dialog{border:1px solid #ffffff40;border-radius:16px;background:#0b3032ec;padding:13px;color:ivory;font:bold 14px system-ui;box-shadow:0 6px 20px #001a2426}
+button,select{cursor:pointer}
+button:hover{filter:brightness(1.2)}
+button:disabled{opacity:.6}
+#act,.gold{background:#ffca63;color:#193938}
+#act{width:100%;font-size:19px;margin-top:10px;touch-action:none}
+#panel{text-align:center;width:315px}
+dialog{width:min(400px,95vw);padding:24px}
+dialog::backdrop{background:#001a2466}
+dialog button{margin:4px}
+progress{width:100%;accent-color:#59dcad}
+#stats{line-height:1.7}
+#hint{position:fixed;top:23%;left:50%;transform:translateX(-50%);pointer-events:none;text-align:center}
+ @media(max-width:700px){strong{font-size:22px}
+footer{justify-content:center}
+#stats{display:none}
+button,select,.box{padding:8px}
+#panel{width:100%}
+#hint{top:27%}
+}
+
+#walk{position:fixed;left:3%;bottom:22%;text-align:center;font-size:12px;font-weight:700;text-shadow:0 1px 4px #123}
+#walk button{padding:0;width:40px;height:38px;border-radius:10px;margin:2px;touch-action:none;background:#0b3032bb}
+#walk button:active{background:#bf8126}
+@media(max-width:700px){#walk{bottom:32%}
+}
+@media(max-height:530px){#walk{bottom:36%}
+#walk button{height:28px;width:32px}
+}
+header,footer,#stats,#msg,#bars{pointer-events:none}
+button,select{pointer-events:auto}
+.fishPic{width:100%;border-radius:12px;overflow:hidden;margin-bottom:18px;background:#06282b}
+.fishPic img{width:100%;display:block}
+dialog:has(.fishPic){width:min(530px,95vw);text-align:center;background:#092d2f}
+dialog:has(.fishPic) h1{font: bold clamp(22px,4vw,33px) Georgia;margin:14px 0 18px}
+dialog:has(.fishPic) p{margin:5px 0 0}
+dialog:has(.fishPic) p button{background:none;border:0;padding:6px;box-shadow:none}
+#lens{position:fixed;right:3%;top:18%;width:clamp(105px,12vw,158px);z-index:2}
+#lens.wide{width:min(260px,45vw,40vh)}
+#rigSwitch{width:100%;padding:0;overflow:hidden;display:block}
+#zoom{position:static;display:block;width:100%;height:auto;z-index:auto}
+#baitTitle{display:block;padding:6px;font-size:12px}
+#rigSwitch:hover{filter:none}
+@media(max-width:700px),(max-height:625px){#lens{top:24%;width:74px;right:1%}
+#baitTitle{font-size:10px;padding:3px}
+}
+#floatToggle{display:block;width:100%;padding:8px 2px;margin-top:5px;font-size:12px;line-height:1.35}
+#floatToggle[aria-pressed=true]{color:#ffda89}
+#floatToggle:disabled{opacity:.8}
+@media(max-width:700px){#floatToggle{font-size:10px}
+}
+body.clean header,body.clean footer,body.clean #walk,body.clean #lens,body.clean #hint{display:none!important}
+#camMode{display:inline-block;background:#0b3032dd;color:#ffda85;padding:6px 13px;border-radius:20px;margin-bottom:5px}
+#walk{line-height:1.4}
+@media(max-height:680px){#walk{font-size:10px;line-height:1.15}
+}
+@media(prefers-reduced-motion:no-preference){dialog[open]:has(.fishPic){animation:landed .45s ease-out}
+dialog[open] .fishPic{animation:reveal .65s ease-out}
+@keyframes landed{from{opacity:0;transform:translateY(26px) scale(.93)}
+}
+@keyframes reveal{from{transform:scale(.91);filter:brightness(.55)}
+}
+}
+.photo{display:block;aspect-ratio:1;width:100%;border-radius:9px;background-repeat:no-repeat}
+
+#bait{display:inline-flex;align-items:center;gap:9px;vertical-align:middle;padding:6px 10px;text-align:left;max-width:190px}
+
+#bait small{font-size:9px;margin:0 0 2px}
+#bait .photo{width:42px;flex:none}
+
+dialog:has(#bag){width:min(865px,96vw);padding:18px;background:#09282c}
+#bag+p{display:none}
+
+.bagtop,.filters,#detail{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+.filters input{background:#123b3c;border:1px solid #ffffff36;color:white;min-width:0;flex:1;padding:13px;border-radius:14px;font:15px system-ui;user-select:text}
+
+.filters input::placeholder{color:#c0d2cd}
+
+#count{margin:10px 0;font-size:13px;color:#ffcf72}
+
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:9px;overflow:auto;max-height:44vh;padding:2px}
+
+#tiles button{margin:0;padding:6px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px}
+
+#tiles button[aria-pressed=true]{border-color:#ffce65;color:#ffce65;background:#27514c}
+
+#detail{margin-top:13px;font-size:13px;line-height:1.4}
+
+#detail b{font-size:17px}
+#detail div{flex:1}
+#detail .photo{width:88px}
+
+@media(max-width:600px){#tiles{grid-template-columns:repeat(3,1fr);max-height:35vh}
+#detail .photo{width:45px}
+.filters select{max-width:42%}
+#bait .photo{width:30px}
+#bait{font-size:12px;max-width:160px}
+}
+
+.atlas0{background-image:url(../assets/bait/umpan-01.jpg)}
+.atlas1{background-image:url(../assets/bait/umpan-02.jpg)}
+.atlas2{background-image:url(../assets/bait/umpan-03.jpg)}
+.atlas3{background-image:url(../assets/bait/umpan-04.jpg)}
+.atlas4{background-image:url(../assets/bait/umpan-05.jpg)}
+.atlas5{background-image:url(../assets/bait/umpan-06.jpg)}
+#rod{display:inline-flex;align-items:center;gap:7px;vertical-align:middle;padding:6px;text-align:left;font-size:12px;max-width:182px}
+#rod .photo{width:42px;flex:none}
+
+#kit+p{display:none}
+dialog:has(#kit){width:min(860px,96vw);background:#08292c;padding:17px}
+
+#stock{overflow:auto;max-height:50vh;padding:4px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:8px}
+
+.cards button{display:flex;flex-direction:column;gap:5px;align-items:center;margin:0;padding:7px;font-size:13px}
+
+.cards b,#checkout b{color:#ffd483}
+.cards em{font:12px system-ui;opacity:.85}
+
+.cards button[aria-pressed=true]{border:2px solid #ffca63;background:#235149}
+
+#checkout{display:flex;justify-content:space-between;align-items:center;padding-top:10px;gap:8px;line-height:1.6}
+
+@media(max-width:1100px){#stats{display:none}
+}
+@media(max-width:780px){footer{justify-content:center}
+#rod .photo{display:none}
+.cards{grid-template-columns:repeat(2,1fr)}
+#kit button{font-size:12px;padding:6px}
+#kit strong{font-size:20px}
+}
+
+#starbar{display:flex;gap:6px;align-items:center;position:sticky;top:0;background:#08292c;padding:6px 0 10px;z-index:2;font-size:14px}
+
+#starbar b,.won summary span:last-child{color:#ffcf70}
+#starFilter{margin-left:auto;padding:8px;max-width:42%}
+
+#album{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:12px;align-items:start}
+
+#album details{border:1px solid #ffffff25;border-radius:13px;overflow:hidden;background:#10373a}
+
+#album .won{border-color:#cfaa56}
+
+#album summary{cursor:pointer;position:relative;list-style:none;padding-bottom:10px}
+
+#album summary::-webkit-details-marker{display:none}
+
+#album summary b,#album summary span:last-child{display:block;padding:2px 12px}
+
+#album summary span:last-child{font-size:13px}
+
+#album summary b:after{content:'＋';float:right;color:#ffce78}
+
+#album details[open] summary b:after{content:'−'}
+
+#album article{padding:10px 12px;border-top:1px solid #ffffff30;line-height:1.5;font-size:13px}
+
+#album .patch{position:absolute;top:6px;right:7px;background:#154139;border:2px solid #ffd174;outline:1px dashed #ffde94;outline-offset:-5px;border-radius:50%;width:38px;height:38px;color:#ffcb54;text-align:center;font-size:22px;line-height:34px;box-shadow:0 2px 6px #0009}
+
+#album .portrait{display:block;margin-bottom:8px;background-repeat:no-repeat}
+
+#emptyAlbum{display:none}
+#album:not(:has(details:not([hidden])))+#emptyAlbum{display:block}
+
+#kit:has(#album) #stock{max-height:60vh}
+
+.kit0{background-image:url(../assets/rods/joran-01.jpg)}
+.kit1{background-image:url(../assets/rods/joran-02.jpg)}
+.kit2{background-image:url(../assets/reels/kekili-01.jpg)}
+.kit3{background-image:url(../assets/reels/kekili-02.jpg)}
+#place{display:block;padding:5px 10px;margin-top:5px;font-size:13px;color:#ffd37f}
+
+dialog:has(#places){width:min(960px,96vw);background:#08282b;padding:16px}
+
+#places+p{display:none}
+
+#destinations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:10px;max-height:58vh;overflow:auto}
+
+#destinations button{padding:9px;text-align:left;font-size:13px;font-weight:400;line-height:1.45;margin:0}
+
+#destinations b{font-size:16px}
+#destinations em{float:right;color:#ffd37f;font-style:normal}
+
+#destinations span{display:block;clear:both}
+
+.vista{aspect-ratio:3.2;border-radius:9px;margin-bottom:7px;background-size:100% 210%;background-position:center top}
+
+.place0{background-size:cover}
+
+#modes p{font-size:13px;margin:5px}
+
+@media(max-width:600px){#places strong{font-size:21px}
+#modes button{font-size:12px;padding:8px}
+}
+
+header>div:first-child{position:relative}
+
+#loadout{position:absolute;left:0;top:calc(100% + 9px);display:grid;grid-template-columns:auto auto;gap:4px;width:max-content;max-width:94vw;text-shadow:none}
+
+#money{grid-column:1/-1}
+
+footer{justify-content:center}
+
+#stats{position:absolute;right:0}
+
+@media(max-width:760px){header{align-items:flex-start;flex-wrap:nowrap}
+header>div:last-child{display:grid;grid-template-columns:1fr 1fr;gap:3px;max-width:42vw}
+header>div:last-child button{padding:5px;font-size:10px}
+#loadout{max-width:73vw;padding:6px}
+#loadout button{font-size:11px;padding:5px}
+#loadout .photo{display:none}
+#money{font-size:9px;letter-spacing:1px}
+}
+
+.place0{background-image:url(../assets/locations/sungai-kampung-preview.jpg)}
+.place1{background-image:url(../assets/locations/parit-sawah.jpg)}
+.place2{background-image:url(../assets/locations/lombong-tinggal.jpg)}
+.place3{background-image:url(../assets/locations/sungai-hutan.jpg)}
+.place4{background-image:url(../assets/locations/sungai-pahang.jpg)}
+.place5{background-image:url(../assets/locations/tasik-kenyir.jpg)}
+.place6{background-image:url(../assets/locations/sungai-perak.jpg)}
+.place7{background-image:url(../assets/locations/paya-misteri.jpg)}
+.place8{background-image:url(../assets/locations/hulu-sungai.jpg)}
+.place9{background-image:url(../assets/locations/sungai-borneo.jpg)}
+#album .legend{border-color:#d99b35;background:linear-gradient(120deg,#3d321e,#162928)}
+#album .legend b{color:#ffda86}
+#album .legend .portrait{margin:0 0 10px}
+#starbar{flex-wrap:wrap}
+.place10{background-image:url(../assets/udang/teluk.jpg)}
+.kit4{background-image:url(../assets/udang/joran.jpg)}
+.atlas6{background-image:url(../assets/udang/umpan.jpg)}
+#groups{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 12px}
+#groups button,#switchRod{font-size:13px;padding:6px 9px}
+#switchRod{margin-top:4px;color:#ffda91}
+#album [hidden]{display:none}
