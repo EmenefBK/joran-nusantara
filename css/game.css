@@ -293,3 +293,9 @@ dialog:has(.guide) p{margin-top:6px}
  #camMode{font-size:11px;padding:6px 8px}
  #panel{padding:7px;font-size:12px}
 }
+#lens:not(.wide) #rigSwitch{width:40%;margin-inline:auto;border-radius:8px}
+#lens:not(.wide) #baitTitle{font-size:10px;line-height:1.1;padding:3px 1px;overflow-wrap:anywhere}
+#lens:not(.wide) #floatToggle{max-width:120px;margin-inline:auto}
+@media(max-width:700px),(max-height:625px){
+ #lens:not(.wide) #rigSwitch{min-width:52px}
+}
