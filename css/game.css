@@ -237,3 +237,10 @@ header>div:last-child button{padding:5px;font-size:10px}
 #album .legend b{color:#ffda86}
 #album .legend .portrait{margin:0 0 10px}
 #starbar{flex-wrap:wrap}
+.place10{background-image:url(../assets/udang/teluk.jpg)}
+.kit4{background-image:url(../assets/udang/joran.jpg)}
+.atlas6{background-image:url(../assets/udang/umpan.jpg)}
+#groups{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 12px}
+#groups button,#switchRod{font-size:13px;padding:6px 9px}
+#switchRod{margin-top:4px;color:#ffda91}
+#album [hidden]{display:none}
