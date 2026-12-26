@@ -293,9 +293,14 @@ dialog:has(.guide) p{margin-top:6px}
  #camMode{font-size:11px;padding:6px 8px}
  #panel{padding:7px;font-size:12px}
 }
-#lens:not(.wide) #rigSwitch{width:40%;margin-inline:auto;border-radius:8px}
+#lens:not(.wide) :is(#rigSwitch,#floatToggle){width:40%;margin-inline:auto;border-radius:8px}
 #lens:not(.wide) #baitTitle{font-size:10px;line-height:1.1;padding:3px 1px;overflow-wrap:anywhere}
-#lens:not(.wide) #floatToggle{max-width:120px;margin-inline:auto}
 @media(max-width:700px),(max-height:625px){
- #lens:not(.wide) #rigSwitch{min-width:52px}
+ #lens:not(.wide) :is(#rigSwitch,#floatToggle){min-width:52px}
 }
+#lens #floatToggle[aria-pressed]{font-size:0;padding:4px 0;position:relative}
+#floatToggle[aria-pressed]::before{content:"";display:block;margin:auto;width:16px;height:28px;transform:rotate(28deg);background:radial-gradient(ellipse 3px 5px at 38% 39%,#fff9,transparent),radial-gradient(ellipse 7px 9px at center,#ff3824 98%,transparent) top/100% 100% no-repeat,linear-gradient(#ff3926 50%,#ffdf31 50%) center/3px 100% no-repeat}
+#floatToggle[aria-pressed]::after{content:"";position:absolute;top:50%;left:50%;width:14px;height:9px;background:linear-gradient(90deg,#dda700,#ffed50,#ffbf00);border-radius:0 0 50% 50%/0 0 100% 100%;transform-origin:top center;transform:translateX(-50%) rotate(28deg)}
+#floatToggle[aria-pressed=false]::before{filter:grayscale(1);opacity:.6}
+#floatToggle[aria-pressed=false]::after{width:30px;height:2px;border-radius:2px;background:ivory;transform:translateX(-50%) rotate(42deg);box-shadow:0 0 2px black}
+#lens #floatToggle:not([aria-pressed]){font-size:10px}
