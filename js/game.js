@@ -925,7 +925,12 @@ if(i===64){bx=378;by=202}else if([59,60,61,63,68,69].includes(i)){bx=57;by=193}g
 }else{
 g.bezierCurveTo(211,85,149,123,149,224);g.lineTo(149,286);g.bezierCurveTo(150,415,324,405,320,278);wire(12)
 }
-g.drawImage(tmp,x,y)
+if(i===2){
+ g.save()
+ g.filter='brightness(1.48) saturate(1.55)'
+ g.drawImage(tmp,x-25,y-12,side+50,side+50)
+ g.restore()
+}else g.drawImage(tmp,x,y)
 if(!ownHook){
 g.beginPath();g.moveTo(293,352);g.quadraticCurveTo(325,323,320,278);g.lineTo(309,237);g.lineTo(301,278);wire(9)
 g.beginPath();g.moveTo(309,236);g.lineTo(311,209);g.lineTo(316,254);g.fillStyle='#d6dadb';g.fill()
@@ -987,6 +992,14 @@ if(bottom){
  terminal.position.set(.04*Math.sin(t*3),-.55+.66*k,-.53*k).applyAxisAngle(upAxis,active?castYaw:yaw).add(point)
  swing*=1-k
 }
+// Keep the hanging worm readable at wide angles without enlarging the cast.
+let hookSize=.23
+if(i===2&&!active){
+ const depth=terminal.position.clone().sub(C.position).dot(C.getWorldDirection(new V()))
+ const viewportHeight=2*depth*Math.tan(C.fov*Math.PI/360)/C.zoom
+ hookSize=clamp(viewportHeight*.09,.23,.85)
+}
+hookSprite.scale.setScalar(hookSize)
 hookSprite.center.set(.5,.97);hookSprite.material.rotation=swing
 let attr=leader.geometry.attributes.position
 attr.setXYZ(0,point.x,point.y,point.z);attr.setXYZ(1,...terminal.position.toArray());attr.needsUpdate=true
