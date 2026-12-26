@@ -358,6 +358,7 @@ onblur=()=>{mouseHeld=null;touchLook=null;release()}
 onkeydown=e=>{if(e.code==='Space'&&!$('pop').open){e.preventDefault();if(!e.repeat)press()}}
 onkeyup=e=>{if(e.code==='Space')release()}
 const quietMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
+let tipFocus=0
 let tracking=true,closeLook=false,zoomGoal=1,zoomNow=1,viewY=0,viewX=-.105,manualUntil=0,oldPhase='idle'
 const wetPhase=()=>['wait','bite','fight'].includes(state)
 function sidePull(){return state==='fight'&&started?Math.min(.52,(hookAt-remaining)*.32,(remaining-landing)*.4)*Math.sin(age*2.25):0}
@@ -400,11 +401,12 @@ function cameraMotion(dt,p){
 const wet=wetPhase(),fight=state==='fight',fly=state==='cast'
 if(state!==oldPhase){
  if(fly){manualUntil=0;setZoom(1)}
- if(fight)setZoom(1)
  if(state==='idle'){if(t>=manualUntil&&tracking){yaw=castYaw;pitch=-.105}manualUntil=0;setZoom(1)}
  oldPhase=state
 }
 const auto=tracking&&t>=manualUntil,near=Math.max(remaining,1),offsetX=sidePull()
+const watchBite=auto&&state==='bite'&&!closeLook&&zoomGoal===1
+const watchFloat=watchBite&&!shrimp()&&d.floatOn!==false
 let goalY=yaw,goalX=pitch,shake=0,roll=0
 if(auto&&fly){
  let k=Math.min(1,age/.65)
@@ -413,9 +415,9 @@ if(auto&&fly){
 }
 if(auto&&wet){
  goalY=castYaw-Math.atan2(offsetX,near)
- goalX=-Math.atan2(p.y-(fight?0:.04),Math.hypot(near,offsetX))+(closeLook?0:fight?.085:.06)
+ goalX=-Math.atan2(p.y-(fight?0:.04),Math.hypot(near,offsetX))+(closeLook||watchFloat?0:fight?.085:.06)
  if(!quietMotion){
- if(state==='bite'&&!shrimp())shake=-.016*Math.sin(age*26)*Math.exp(-age*4)
+ if(state==='bite'&&!shrimp()&&!watchFloat)shake=-.016*Math.sin(age*26)*Math.exp(-age*4)
  if(fight){
  let tug=Math.min(1,.15+kg/52)*Math.min(1,stress/70)
  shake=(shrimp()?.015:.072)*Math.sin(Math.PI*Math.min(1,age/.32))+tug*.007*Math.sin(age*18)
@@ -427,14 +429,21 @@ let ease=1-Math.exp(-dt*(auto&&(wet||fly)?(closeLook?14:8):28))
 let delta=goalY-viewY
 viewY+=Math.atan2(Math.sin(delta),Math.cos(delta))*ease
 viewX+=(goalX-viewX)*ease
-zoomNow+=(zoomGoal-zoomNow)*(1-Math.exp(-dt*10))
-if(Math.abs(zoomGoal-zoomNow)<.001)zoomNow=zoomGoal
+// Aim above the normal sightline without following each twitch of the tip.
+const watchTip=watchBite&&shrimp()
+tipFocus+=((watchTip?1:0)-tipFocus)*(1-Math.exp(-dt*9))
+if(tipFocus<.001)tipFocus=0
+if(tipFocus>.999)tipFocus=1
+const targetZoom=zoomGoal+(watchFloat?1:tipFocus)*(quietMotion?.2:.8)
+zoomNow+=(targetZoom-zoomNow)*(1-Math.exp(-dt*(tipFocus?16:10)))
+if(Math.abs(targetZoom-zoomNow)<.001)zoomNow=targetZoom
 let base=2*Math.atan(Math.tan(40*Math.PI/180)/C.aspect)*180/Math.PI
 let fov=clamp(base,46,69)
 if(C.zoom!==zoomNow||C.fov!==fov){C.fov=fov;C.zoom=zoomNow;C.updateProjectionMatrix();lastMirror=-1}
 const viewPitch=clamp(viewX+shake/zoomNow,-1.16,.78)
 if(Math.abs(C.rotation.y-viewY)+Math.abs(C.rotation.x-viewPitch)>.0006)lastMirror=-1
-C.rotation.set(viewPitch,viewY,roll,'YXZ')
+const aim=tipFocus*(quietMotion?.35:1)
+C.rotation.set(viewPitch+.17*aim,viewY-.045*aim,roll,'YXZ')
 hands.position.copy(p);hands.rotation.set(viewPitch+.11,viewY,0,'YXZ')
 hands.visible=zoomNow<1.85
 let status=(tracking?(auto?'Auto':'Manual'): 'Bebas')+' · '+zoomNow.toFixed(1)+'×'
@@ -645,6 +654,54 @@ const hands=group(S),marker=obj(new T.RingGeometry(.24,.29,56),0xffc844,0,.06,0)
 marker.material=new T.MeshBasicMaterial({color:0xffcf51,side:T.DoubleSide})
 marker.rotation.x=-Math.PI/2
 hands.add(rig,pole,...guides)
+// Clip a luminous capsule just above the line guide.
+const tipLight=group(hands)
+function lampPart(geometry,color,y){
+ const m=new T.Mesh(geometry,new T.MeshBasicMaterial({color,fog:false,toneMapped:false}))
+ m.position.y=y;tipLight.add(m)
+}
+lampPart(new T.CylinderGeometry(.016,.019,.036,16),0x182426,.009)
+lampPart(new T.CylinderGeometry(.012,.012,.102,16),0xbaff46,.078)
+lampPart(new T.SphereGeometry(.012,16,10),0xe4ffac,.129)
+const glowMap=document.createElement('canvas')
+glowMap.width=glowMap.height=128
+const glowCtx=glowMap.getContext('2d'),halo=glowCtx.createRadialGradient(64,64,0,64,64,64)
+halo.addColorStop(0,'rgba(187,255,80,.84)')
+halo.addColorStop(.32,'rgba(118,255,34,.35)')
+halo.addColorStop(1,'rgba(65,255,16,0)')
+glowCtx.fillStyle=halo;glowCtx.fillRect(0,0,128,128)
+const glow=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(glowMap),blending:T.AdditiveBlending,depthWrite:false,fog:false}))
+glow.scale.set(.18,.24,1);glow.position.y=.08;tipLight.add(glow)
+const floatParts=bob.children.slice()
+const floatMap=document.createElement('canvas')
+floatMap.width=floatMap.height=128
+const fc=floatMap.getContext('2d'),aura=fc.createRadialGradient(64,64,0,64,64,64)
+aura.addColorStop(0,'#fffbc9')
+aura.addColorStop(.12,'#ffdf42ef')
+aura.addColorStop(.34,'#ff73188a')
+aura.addColorStop(1,'#ff340000')
+fc.fillStyle=aura;fc.fillRect(0,0,128,128)
+const floatLight=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(floatMap),blending:T.AdditiveBlending,depthWrite:false,depthTest:false,fog:false}))
+bob.add(floatLight)
+function lightFloat(enabled){
+ const night=enabled&&(d.hour>=18||d.hour<6)
+ const biting=state==='bite'
+ floatLight.visible=night
+ for(const part of floatParts)part.material.emissiveIntensity=night?(biting?4:2.5):1
+ if(!night)return
+ // Keep a diffuse glow visible through the surface as the float dips.
+ const pulse=biting&&!quietMotion?.5+.5*Math.sin(age*8):0
+ const size=clamp(C.position.distanceTo(bob.position)*.042/C.zoom,.22,.78)
+ floatLight.position.y=.095
+ floatLight.scale.setScalar(size*(biting?1.3+.26*pulse:1))
+ floatLight.material.opacity=biting?.78+.22*pulse:.58
+}
+function updateTipLight(hour){
+ tipLight.visible=shrimp()&&(hour>=18||hour<6)
+ if(!tipLight.visible)return
+ tipLight.position.copy(end)
+ tipLight.rotation.x=-.15-flex*.65
+}
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap
 sun.castShadow=true;sun.shadow.mapSize.set(1024,1024)
 Object.assign(sun.shadow.camera,{left:-.72,right:.72,top:.72,bottom:-.72,near:.1,far:30})
@@ -849,8 +906,8 @@ function bottomRig(g,k,wet){
 let flex=0
 function prawnLoad(){
  if(state==='bite'){
-  const a=age%1, pulse=Math.sin(Math.PI*Math.min(1,a/.72))**2
-  return .045+(age>=1?.105:.015)+pulse*(.05+.045*Math.sin(age*32))
+  const a=age%1, pulse=Math.sin(Math.PI*Math.min(1,a/.88))**2
+  return .055+(age>=1?.14:.01)+pulse*(.098+.087*Math.sin(age*23))
  }
  if(state==='fight')return .12+stress*.003+Math.min(kg,2)*.046+wind*(.105+.025*Math.sin(revs*6.28))+.045*Math.sin(age*11)
  return state==='wait'?settle()*(.04+.15*wind):0
@@ -859,7 +916,7 @@ function drawRig(tip,active,casting,fight){
 let bottom=shrimp(),hasFloat=!bottom&&d.floatOn!==false
 sinker.visible=bottom
 if(!bottom&&$('floatToggle').getAttribute('aria-pressed')!==String(hasFloat))floatLabel()
-bob.visible=hasFloat;leader.visible=hasFloat||bottom;terminal.visible=line.visible=true
+lightFloat(hasFloat);bob.visible=hasFloat;leader.visible=hasFloat||bottom;terminal.visible=line.visible=true
 let i=Number(d.bait)
 if(fitted!==i&&!loadBait(i))return
 let wet=active&&!casting,move=wet&&held&&state!=='bite',tilt=move?.44:0
@@ -888,6 +945,10 @@ let grad=g.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#456d69');grad.add
 if(bottom)return bottomRig(g,settle(),wet)
 g.lineWidth=2;g.strokeStyle='#dceaddcb';g.beginPath();g.moveTo(115,0);if(hasFloat)g.lineTo(x,y);g.lineTo(ax,ay+4);g.stroke()
 if(hasFloat){g.save();g.translate(x,y);g.rotate(tilt*.65+.05*Math.sin(t*3))
+if(floatLight.visible){
+ g.shadowColor='#ffbc22';g.shadowBlur=state==='bite'?34:19
+ g.fillStyle='#ffd339';g.beginPath();g.ellipse(0,0,23,41,0,0,Math.PI*2);g.fill()
+}
 g.fillStyle='#ffe432';g.fillRect(-4,-81,8,139);g.fillStyle='#ff2710';g.fillRect(-4,-70,8,38)
 g.beginPath();g.ellipse(0,0,23,41,0,0,Math.PI*2);g.clip()
 g.fillStyle='#ff3518';g.fillRect(-25,-42,50,42);g.fillStyle='#ffdf08';g.fillRect(-25,0,50,42)
@@ -936,6 +997,7 @@ segments.forEach((m,i)=>{let k=(i+1)/10,v=start.clone().lerp(end,k);v.y+=bend*2*
 if(shrimp()){v.y+=flex*(k-k**3);v.z-=flex*flex*.25*(k-k**4)}
 m.position.lerpVectors(prev,v,.5);m.scale.y=v.distanceTo(prev)*1.015;m.quaternion.setFromUnitVectors(new V(0,1,0),v.clone().sub(prev).normalize());prev=v
 if(i%2){let g=guides[(i-1)/2];g.visible=!!gear();g.position.copy(v);g.position.y-=.032-i*.0016}})
+updateTipLight(h)
 let tip=hands.localToWorld(end.clone())
 if(casting){let a0=tip.clone().add(new V(0,-1.13,0));bob.position.lerp(a0,(1-a)**3)}
 drawRig(tip,active,casting,fight)
