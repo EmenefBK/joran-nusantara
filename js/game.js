@@ -450,8 +450,12 @@ const viewPitch=clamp(viewX+shake/zoomNow,-1.16,.78)
 if(Math.abs(C.rotation.y-viewY)+Math.abs(C.rotation.x-viewPitch)>.0006)lastMirror=-1
 const aim=tipFocus*(quietMotion?.35:1)
 C.rotation.set(viewPitch+.17*aim,viewY-.045*aim,roll,'YXZ')
-hands.position.copy(p);hands.rotation.set(viewPitch+.11,viewY,0,'YXZ')
-hands.visible=zoomNow<1.85
+// Compensate manual lens zoom in camera space, including the line attachment.
+rodView.position.copy(p)
+rodView.rotation.set(viewPitch,viewY,0,'YXZ')
+const framing=Math.min(1,(1+(watchFloat?1:tipFocus)*(quietMotion?.2:.8))/zoomNow)
+rodView.scale.set(framing,framing,1)
+hands.visible=true
 let status=(tracking?(auto?'Auto':'Manual'): 'Bebas')+' · '+zoomNow.toFixed(1)+'×'
 if($('camMode').textContent!==status)$('camMode').textContent=status
 }
@@ -656,7 +660,8 @@ for(let i=0;i<43000;i++){ctx.fillStyle=i%2?'rgba(255,255,255,.31)':'rgba(22,35,2
 let map=new T.CanvasTexture(tex);map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(3,3)
 for(let m of S.children)if(m.isMesh&&m.material.isMeshStandardMaterial&&m!==disk&&m!==bob&&m!==ring&&!guides.includes(m)){
 m.material.map=map;m.material.flatShading=false;m.material.needsUpdate=true}
-const hands=group(S),marker=obj(new T.RingGeometry(.24,.29,56),0xffc844,0,.06,0)
+const rodView=group(S),hands=group(rodView),marker=obj(new T.RingGeometry(.24,.29,56),0xffc844,0,.06,0)
+hands.rotation.x=.11
 marker.material=new T.MeshBasicMaterial({color:0xffcf51,side:T.DoubleSide})
 marker.rotation.x=-Math.PI/2
 hands.add(rig,pole,...guides)
