@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
-<div id=walk><span id=camMode>Auto · 1×</span><br>F · Ikut tali　Z · Zum<br>H · Sorok UI<br>WASD · Jalan<br>Tetikus · 360°<br>Q / E · Pusing<br>Shift · Tahan pandangan<br>R · Pusatkan<br><button data-dir=w aria-label=Maju>▲</button>
+<div id=walk><span id=camMode>Auto · 1×</span><br><button data-dir=w aria-label=Maju>▲</button>
 <br><button data-dir=a aria-label=Kiri>◀</button>
 <button data-dir=s aria-label=Undur>▼</button>
 <button data-dir=d aria-label=Kanan>▶</button>
@@ -15,7 +15,8 @@
  <button id=bait aria-label="Pilih umpan"></button>
 </div>
 </div>
-<div><button id=lock>Kunci tetikus</button>
+<div><button id=guide aria-haspopup="dialog" onclick="modal(document.getElementById('instructions').innerHTML)">Cara Bermain</button>
+ <button id=lock>Kunci tetikus</button>
  <button id=time></button>
  <button id=sound>♫ Muzik</button>
  <button id=shop>Kedai Pak Mat</button>
@@ -33,6 +34,21 @@
 </div>
 <div class=box id=stats></div>
 </footer>
+<template id="instructions">
+<section class="guide">
+<strong>Cara Bermain</strong>
+<dl>
+<dt>W A S D</dt><dd>Berjalan di jeti</dd>
+<dt>Tetikus</dt><dd>Pandang sekeliling 360°</dd>
+<dt>Q / E</dt><dd>Pusing kiri atau kanan</dd>
+<dt>Shift</dt><dd>Tahan untuk kekalkan pandangan</dd>
+<dt>F</dt><dd>Ikut tali atau pandang bebas</dd>
+<dt>Z</dt><dd>Zum masuk atau keluar</dd>
+<dt>R</dt><dd>Pusatkan pandangan</dd>
+<dt>H</dt><dd>Sorok atau paparkan semula UI</dd>
+</dl>
+</section>
+</template>
 <dialog id=pop></dialog><audio loop id=song src="assets/audio/sungai.m4a"></audio>
 <script src="js/three.min.js"></script>
 <script src="js/game.js"></script>
