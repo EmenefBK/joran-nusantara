@@ -50,7 +50,7 @@ const tiers=['Biasa','Kurang biasa','Jarang','Epik','Legenda','Mitos']
 for(let [old,k] of [['Keli',1],['Lampam',3],['Patin',4]])if(d.log[old]){let n=db[k][0];d.log[n]=Math.max(d.log[n]||0,d.log[old]);delete d.log[old]}
 const targets=[[0,1,2,3,6,10,11,12,14,16,18,20,32,34],[0,1,2,3,10,11,13,14,17],[1,2,6,12,16,25],[0,3,6,10,11,16,19],[0,3,6,9,18,19,20],[1,2,5,18,20,34],[0,3,10,11,13,14],[0,3,10,11,18],[1,2,6,12],[0,3,6,10,11,16,19],[0,3,10,11,18,19],[2,6,8,9,16,17,19,23,25,27,35],[2,6,7,8,9,16,22,23,25,30],[6,7,9,16,19,22,23,25,30],[6,7,16,22],[2,25,32],[1,2,12,24,25,32],[1,2,4,12,27,32],[1,2,8,12,25],[1,2,8,12],[1,2,12,27],[1,2,7,8,12,27],[1,2,8,12],[6,9,19,30],[0,3,4,5,10,11,13,15,24,26,28,29],[3,4,5,13,15,26,28],[3,5,13,14,15,28,29,31,32],[3,4,13,14,15,28,32],[3,4,12,13,14,15,28],[4,5,12,13,14,15,21,26,27,28,29,31,32,33],[5,21,24,28,31,33],[5,15,21,24,28,31,32],[3,4,5,24,26,29],[5,20,21,26,29,33,34,35],[3,5,18,20,21,24,26,29,31,33,34,35,36],[5,18,20,21,33,34],[4,13,15,26,28,32],[3,4,10,13,14,15,28,32],[3,5,15,24,28,31],[3,4,13,15,26,28],[4,13,26,28,29,32],[4,5,26,27,29],[3,13,14,15,28,31,32],[3,4,15,21,24,28,33],[4,12,26,27,28,32],[4,5,15,24,26,29],[4,13,15,26,28],[4,5,15,26,27,32],[2,5,20,21,26,33,34,35],[4,26,27],[18,20,34,35,36],[6,9,16,22,30],[2,6,9,19,23,25,30],[6,7,9,16,22,23,30],[6,7,16,22],[6,7,16,22,30],[6,7,9,22,30],[7,9,19,23,30],[6,7,9,23,30],[7,9,19,23,30],[6,7,9,22,30],[6,7,9,30],[6,7,16,22],[7,8,9,23,30],[7,8,9,23,30],[6,7,16,22,25,30],[9,19,20,30],[7,8,9,23,30],[6,7,8,9,22,23,30],[2,7,8,9,23,25]];db.forEach((row,i)=>row[5]=targets.flatMap((t,j)=>t.includes(i)?[j]:[]));const pools=targets.map(list=>list.flatMap(i=>Array([22,15,9,5,2,1][db[i][4]]).fill(i)))
 function fishLog(){
-return '<div id="starbar"><b>★ '+db.filter(([n])=>d.log[n]).length+'/57</b><select id="starFilter"><option value="all">Semua</option><option value="won">Sudah ditangkap</option><option value="todo">Belum ditangkap</option></select></div><div id="groups">'+['Ikan','Ikan Lagenda','Udang','Udang Lagenda'].map((v,k)=>'<button data-group="'+k+'">'+v+'</button>').join('')+'</div><div id="album">'+db.map(([n,max,price,min,rank,ids],i)=>{
+return '<div id="starbar"><b>★ '+db.filter(([n])=>d.log[n]).length+'/57</b></div><div id="groups">'+['Ikan','Ikan Lagenda','Udang','Udang Lagenda'].map((v,k)=>'<button data-group="'+k+'">'+v+'</button>').join('')+'<select id="starFilter"><option value="all">Semua</option><option value="won">Sudah ditangkap</option><option value="todo">Belum ditangkap</option></select></div><div id="album">'+db.map(([n,max,price,min,rank,ids],i)=>{
 let got=d.log[n]>0,group=i<37?0:i<43?1:i<51?2:3
 let hint=rank===6?'Peluang 10% · '+(i<43?legends[i-37][7]:i===53?'00:00–02:59':'Sepanjang hari'):tiers[rank]+' · '+weight(min)+' – '+weight(max)
 return '<details data-kind="'+group+'" class="'+(rank===6?'legend ':'')+(got?'won':'todo')+'"><summary>'+portrait(n,true)+(got?'<span class="patch" title="Sudah ditangkap">★</span>':'')+'<b>'+n+'</b><span>'+(rank===6?'◆ '+weight(max)+(i<43?' · '+db[legends[i-37][2]][0]:''):got?'Rekod '+weight(d.log[n]):'Belum ditangkap')+'</span></summary><article>'+hint+' · RM '+price+'/kg<small>LOKASI</small>'+places.filter(p=>p[2].includes(i)).map(p=>p[0]).join(', ')+'<small>UMPAN</small>'+ids.map(j=>baits[j]).join(', ')+'</article></details>'
@@ -169,23 +169,20 @@ let k=Math.floor(i/6),row=Math.floor(i%6/2),cut=k===3?[0,468,991,1536]:[0,512,10
 return '<span class="photo kit'+k+'" style="background-size:200% '+(153600/h)+'%;background-position:'+i%2*100+'% '+(100*cut[row]/(1536-h))+'%"></span>'}
 function syncSet(){
 floatLabel()
-$('switchRod').textContent=shrimp()?'Udang · Tukar ke ikan':'Ikan · Pancing udang'
 if(!localFish(targets[d.bait]||[]).length)equip(targets.findIndex(row=>localFish(row).length))
 $('rod').innerHTML=kitPhoto(d.set[0],true)+'<span>'+rods[d.set[0]]+'<br>'+reels[d.set[1]]+'</span>'
 build();refresh()
 reel.traverse(m=>{if(m.isMesh&&m.material.metalness>.7){if(!m.userData.base)m.userData.base=m.material.color.clone();m.material.color.copy(m.userData.base);if(m.userData.base.r>m.userData.base.b*1.2)m.material.color.setHex(reelColors[d.set[1]])}})
 }
-$('place').insertAdjacentHTML('afterend','<button id="switchRod"></button>')
-$('switchRod').onclick=()=>tackle(true)
-function tackle(swap=false){
+function tackle(){
 if(state!=='idle'||$('pop').open)return
-let pick=d.set.slice(),tab=0
-if(swap===true)pick=shrimp()?(d.lastFish||[0,0]):(d.lastPrawn||[12,0])
+let pick=d.set.slice(),tab=0,prawnTab=shrimp()
 modal('<section id="kit"><div class="bagtop"><strong>Kedai Pak Mat</strong><b>RM '+d.cash.toFixed(2)+'</b><button id="quitKit">Tutup</button></div><div id="ktabs"></div><div id="stock"></div><div id="checkout"></div></section>')
 $('quitKit').onclick=()=>$('pop').close()
 function draw(){
-$('ktabs').innerHTML=['Joran · 18','Kekili · 11','Catalog Si Pemancing'].map((s,i)=>'<button data-t="'+i+'" class="'+(tab===i?'gold':'')+'">'+s+'</button>').join('')
-$('stock').innerHTML=tab===2?fishLog():kitNames[tab].map((s,i)=>'<button data-g="'+i+'" aria-pressed="'+(pick[tab]===i)+'">'+kitPhoto(tab*12+i,!tab)+s+'<em>'+(tab?(i?'Drag '+dragKg[i]+' kg':'Tali tetap'):'Kuasa '+powerKg[i]+' kg')+'</em><b>'+(d.set[tab]===i?'Dipasang':d.inventory[tab].includes(i)?'Dimiliki':'RM '+prices[tab][i])+'</b></button>').join('')
+const activeTab=tab===0&&prawnTab?3:tab
+$('ktabs').innerHTML=[[0,'Joran Ikan · 12'],[3,'Joran Udang · 6'],[1,'Kekili · 11'],[2,'Catalog Si Pemancing']].map(([i,s])=>'<button data-t="'+i+'" class="'+(activeTab===i?'gold':'')+'">'+s+'</button>').join('')
+$('stock').innerHTML=tab===2?fishLog():kitNames[tab].map((s,i)=>tab===0&&(i>=12)!==prawnTab?'':'<button data-g="'+i+'" aria-pressed="'+(pick[tab]===i)+'">'+kitPhoto(tab*12+i,!tab)+s+'<em>'+(tab?(i?'Drag '+dragKg[i]+' kg':'Tali tetap'):'Kuasa '+powerKg[i]+' kg')+'</em><b>'+(d.set[tab]===i?'Dipasang':d.inventory[tab].includes(i)?'Dimiliki':'RM '+prices[tab][i])+'</b></button>').join('')
 $('stock').className=tab===2?'':'cards'
 let cost=pick.reduce((a,id,t)=>a+(d.inventory[t].includes(id)?0:prices[t][id]),0),valid=matches(...pick)
 $('checkout').innerHTML=tab===2?'':('<div>'+rods[pick[0]]+' · '+reels[pick[1]]+'<br><b>'+(valid?(cost>d.cash?'Baki tidak cukup · ':'')+'Jumlah RM '+cost:(pick[0]<2?'Buluh menggunakan tali tetap.':pick[0]===6?'Pilih Baitcaster Basic atau Pro.':!pick[1]?'Pilih kekili untuk joran ini.':'Gunakan Baitcasting Rod atau joran karbon ke atas.'))+'</b></div><button id="install" class="gold" '+(!valid||cost>d.cash?'disabled':'')+'>'+(cost?'Beli & pasang':'Pasang')+'</button>')
@@ -206,7 +203,13 @@ pick.forEach((id,t)=>{if(!d.inventory[t].includes(id))d.inventory[t].push(id)})
 d[shrimp()?'lastPrawn':'lastFish']=d.set.slice()
 d.set=pick.slice();syncSet();idle(shrimp()?'Tunggu tarikan kedua · Klik kiri perlahan':'Tahan klik kanan untuk baling');$('pop').close()}
 }
-$('ktabs').onclick=e=>{if(e.target.dataset.t){tab=+e.target.dataset.t;draw();$('stock').scrollTop=0}}
+$('ktabs').onclick=e=>{if(e.target.dataset.t){const id=+e.target.dataset.t
+tab=id===3?0:id
+if(tab===0){
+ prawnTab=id===3
+ if(prawnTab!==(pick[0]>=12))pick=(prawnTab===shrimp()?d.set:prawnTab?(d.lastPrawn||[12,0]):(d.lastFish||[0,0])).slice()
+}
+draw();$('stock').scrollTop=0}}
 $('stock').onclick=e=>{let b=e.target.closest('[data-g]');if(!b)return
 pick[tab]=+b.dataset.g
 if(!matches(...pick)){
