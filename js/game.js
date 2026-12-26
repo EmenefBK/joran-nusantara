@@ -175,9 +175,9 @@ $('rod').innerHTML=kitPhoto(d.set[0],true)+'<span>'+rods[d.set[0]]+'<br>'+reels[
 build();refresh()
 reel.traverse(m=>{if(m.isMesh&&m.material.metalness>.7){if(!m.userData.base)m.userData.base=m.material.color.clone();m.material.color.copy(m.userData.base);if(m.userData.base.r>m.userData.base.b*1.2)m.material.color.setHex(reelColors[d.set[1]])}})
 }
-function tackle(){
+function tackle(initialTab=0){
 if(state!=='idle'||$('pop').open)return
-let pick=d.set.slice(),tab=0,prawnTab=shrimp()
+let pick=d.set.slice(),tab=initialTab,prawnTab=shrimp()
 modal('<section id="kit"><div class="bagtop"><strong>Kedai Pak Mat</strong><b>RM '+d.cash.toFixed(2)+'</b><button id="quitKit">Tutup</button></div><div id="ktabs"></div><div id="stock"></div><div id="checkout"></div></section>')
 $('quitKit').onclick=()=>$('pop').close()
 function draw(){
@@ -219,7 +219,7 @@ pick[other]=[...d.inventory[other]].reverse().find(can)??kitNames[other].findInd
 }
 let top=$('stock').scrollTop;draw();$('stock').scrollTop=top}
 draw()}
-$('rod').onclick=$('shop').onclick=tackle
+$('rod').onclick=$('shop').onclick=()=>tackle()
 
 const categories=['Semula jadi','Unggas','Tradisional','Bancuhan','Gewang moden']
 function category(i){if(i>=70)return i===70?1:0;return [18,24,39,51,70].findIndex(n=>i<n)}
@@ -378,6 +378,7 @@ function setZoom(z){
 }
 function focusTarget(){tracking=true;manualUntil=0}
 function cameraKey(code){
+ if(code==="KeyK"||code==="KeyC")tackle(code==="KeyC"?2:0)
  if(code==='KeyH')document.body.classList.toggle('clean')
  if(code==='KeyZ'){
  if(closeLook)setZoom(1)
