@@ -377,6 +377,7 @@ function setZoom(z){
  if(zoomGoal===1)closeLook=false
 }
 function focusTarget(){tracking=true;manualUntil=0}
+$('camMode').onclick=()=>cameraKey('KeyZ')
 function cameraKey(code){
  if(code==="KeyK"||code==="KeyC")tackle(code==="KeyC"?2:0)
  if(code==='KeyH')document.body.classList.toggle('clean')
@@ -793,7 +794,7 @@ addEventListener('keydown',e=>{
 })
 addEventListener('keyup',e=>keys.delete(e.code))
 addEventListener('blur',()=>keys.clear())
-for(let b of document.querySelectorAll('#walk button')){
+for(let b of document.querySelectorAll('#directions button')){
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.dir)}
  b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>keys.delete(b.dataset.dir)
 }
@@ -818,7 +819,7 @@ function walk(dt){if(keys.has('KeyQ')||keys.has('KeyE'))freeLook()
  offset.set(0,-2.25,-4)
  if(state==='idle'||state==='charge')origin.set(p.x,0,p.z-4)
  if(travel||sway>.01)lastMirror=-1
- $('walk').hidden=state!=='idle'&&state!=='charge'
+ $('directions').hidden=state!=='idle'&&state!=='charge'
 }
 
 function floatLabel(){
