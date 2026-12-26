@@ -382,8 +382,8 @@ function cameraKey(code){
  if(code==="KeyK"||code==="KeyC")tackle(code==="KeyC"?2:0)
  if(code==='KeyH')document.body.classList.toggle('clean')
  if(code==='KeyZ'){
- if(closeLook)setZoom(1)
- else {focusTarget();closeLook=true;setZoom(4)}
+ const next=zoomGoal>=4?1:Math.floor(zoomGoal)+1
+ focusTarget();closeLook=next>1;setZoom(next)
  }
  if(code==='KeyF'){
  if(t<manualUntil||!tracking)focusTarget()
