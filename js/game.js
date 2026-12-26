@@ -288,6 +288,7 @@ let force=1+rating()*.025+drag()*.041
 let rate=gear()?1.12+drag()*.011:.83
 let turns=dt*wind*rate*(fighting?.83:1)
 revs+=turns
+if(!gear())pullCycle=(pullCycle+turns)%1
 let gain=turns*(gear()?.73+drag()*.008:.82)
 if(fighting){
  started=true
@@ -624,7 +625,10 @@ let left=group(reel),grip=group(left);grip.rotation.y=Math.PI/2
 const glove=hand(grip,-1)
 glove.scale.set(-.83,.84,.87)
 const knobCenter=new V(-.135,.107,0)
-let visualTurns=0
+let visualTurns=0,pullCycle=0
+const handLine=new T.Line(new T.BufferGeometry().setFromPoints(Array.from({length:17},()=>new V())),new T.LineBasicMaterial({color:0xe0efe1,transparent:true,opacity:.84}))
+handLine.frustumCulled=false
+rig.add(handLine)
 const forearm=group(reel),wrist=new V(-.041,-.01,.072),elbow=new V(-.52,-.37,.49),axis=elbow.clone().sub(wrist).normalize()
 sleeve(forearm,new V(),elbow.clone().sub(wrist))
 
@@ -996,7 +1000,12 @@ if(shrimp()){end.y-=flex;end.z+=flex*flex*.25}
 start.add(offset);end.add(offset);start.x+=.02*sway*Math.sin(stride*.5);start.y-=.18*sway;end.y-=.68*sway;let dir=end.clone().sub(start);dir.y+=shrimp()?flex:bend*1.8
 rig.position.copy(start);rig.quaternion.setFromUnitVectors(new V(0,0,-1),dir.normalize())
 seat.visible=reel.visible=!!gear()
-reachHand=clamp(reachHand+(active&&!casting?1:-1)*dt*3.6,0,1)
+const manual=!gear()
+const pulling=active&&!casting&&(!manual||wind>0)
+if(manual&&state==='cast')pullCycle=0
+reachHand=clamp(reachHand+(pulling?1:-1)*dt*3.6,0,1)
+const parent=manual?rig:reel
+if(left.parent!==parent)parent.add(left,forearm)
 const reach=reachHand*reachHand*(3-2*reachHand)
 left.visible=reach>0
 // Smooth the start and stop without changing the amount of line retrieved.
@@ -1007,19 +1016,46 @@ crank.rotation.x=ca
 rotor.rotation.z=-ca*4.8
 spool.position.z=-.012*Math.sin(ca*.425)
 // Follow the knob in reel space. Only roll the palm around its axle.
+handLine.visible=manual&&left.visible
+if(manual){
+ // Draw the running line back, then slide the relaxed hand forward.
+ const smooth=T.MathUtils.smoothstep
+ const stroke=smooth(pullCycle,.08,.61)-smooth(pullCycle,.66,1)
+ const open=Math.sin(Math.PI*clamp((pullCycle-.61)/.39,0,1))
+ left.position.set(-.28-.32*stroke-.09*open,-.16-.12*stroke+.065*open,-.48+.42*stroke)
+ left.rotation.set(.17+.38*stroke,-.42+.24*stroke,.14-.31*stroke)
+ grip.rotation.y=.32+.26*open
+ glove.scale.set(-.77-.21*open,.76+.24*open,.87)
+ // The line runs from the bamboo tip through the palm and hangs below it.
+ const guide=end.clone().sub(start).applyQuaternion(rig.quaternion.clone().invert())
+ const pinch=left.position.clone().addScaledVector(new V(-.34,-.48,.2),1-reach).add(new V(.012+.034*open,.016,0))
+ const points=handLine.geometry.attributes.position
+ for(let i=0;i<=16;i++){
+  const q=i/10
+  const a=i<=10?guide.clone().lerp(pinch,q):pinch.clone()
+  if(i<=10)a.y-=(.04+.11*open)*4*q*(1-q)
+  else {const u=(i-10)/6;a.y-=u*(.62+.34*stroke);a.x+=.1*u*Math.sin(phase+u);a.z+=.11*u}
+  points.setXYZ(i,a.x,a.y,a.z)
+ }
+ points.needsUpdate=true
+ handLine.material.opacity=.85*reach
+}else{
+grip.rotation.y=Math.PI/2
+glove.scale.set(-.83,.84,.87)
 left.position.copy(knobCenter).applyQuaternion(crank.quaternion).add(crank.position)
+left.rotation.set(.08+.19*Math.cos(ca)-.09*Math.sin(ca),0,0)
+}
 left.position.x-=(1-reach)*.34
 left.position.y-=(1-reach)*.48
 left.position.z+=(1-reach)*.2
 left.scale.setScalar(.81)
-left.rotation.set(.08+.19*Math.cos(ca)-.09*Math.sin(ca),0,0)
 forearm.visible=left.visible
 forearm.position.copy(wrist).multiplyScalar(.81).applyQuaternion(left.quaternion).add(left.position)
-const armDirection=elbow.clone().sub(forearm.position)
+const armDirection=(manual?new V(-1.02,-.62,.45):elbow.clone()).sub(forearm.position)
 armDirection.y+=.036*Math.cos(ca-.45)
 armDirection.z+=.045*Math.sin(ca-.45)
 forearm.quaternion.setFromUnitVectors(axis,armDirection.normalize())
-forearm.scale.setScalar(.81)
+forearm.scale.setScalar(manual?1.02:.81)
 let prev=start
 segments.forEach((m,i)=>{let k=(i+1)/10,v=start.clone().lerp(end,k);v.y+=bend*2*k*(1-k)
 if(shrimp()){v.y+=flex*(k-k**3);v.z-=flex*flex*.25*(k-k**4)}
