@@ -85,7 +85,7 @@ targets[bait].push(37+k)
 
 const shrimp=()=>d.set[0]>=12
 const weight=w=>w<1?Math.round(w*1000)+' g':w.toFixed(2)+' kg'
-places.push(['Lubuk Jenggo · Teluk Intan',1,[0,1,3,6,11],0x716044,.74])
+places.push(['Lubuk Jenggo · Teluk Intan',10,[0,1,3,6,11],0x716044,.74])
 baits.push('Jantung ayam','Isi ikan','Perumpun','Umpun-umpun nipah','Anak udang','Udang beras')
 while(targets.length<baits.length){targets.push([]);pools.push([])}
 const jenggo=[
@@ -118,6 +118,7 @@ return db[pool[Math.floor(Math.random()*pool.length)]]
 }
 
 let career=d,freeMode=false,freeData=null,place=d.place||0
+if(place===10&&career.xp<900)place=d.place=0
 const localFish=(list)=>list.filter(id=>(id>=43)===shrimp()&&places[place][2].includes(id))
 function openPlaces(){
 if(state!=='idle'||$('pop').open)return
@@ -127,7 +128,7 @@ $('closeMap').onclick=()=>$('pop').close()
 function list(){
 let lv=1+Math.floor(career.xp/100)
 $('modes').innerHTML=['Kerjaya · Tahap '+lv,'Bebas · Semua lokasi'].map((n,i)=>'<button class="'+(mode===!!i?'gold':'')+'" data-mode="'+i+'">'+n+'</button>').join('')+'<p>'+(mode?'Wang, XP dan rekod berasingan untuk sesi ini.':'Naik tahap untuk membuka lokasi atau pilih Bebas untuk mencuba semua lokasi.')+'</p>'
-$('destinations').innerHTML=places.map(([n,l,ids],i)=>'<button data-place="'+i+'" '+(!mode&&lv<l?'disabled':'')+'><span class="vista place'+i+'"></span><b>'+n+'</b><em>'+(i===place&&mode===freeMode?'Di sini':mode?'Pilih lokasi':'Tahap '+l)+'</em><span>'+ids.map(j=>db[j][0]).join(' · ')+'</span></button>').join('')
+$('destinations').innerHTML=[...places.keys()].sort((a,b)=>places[a][1]-places[b][1]).map(i=>{let [n,l,ids]=places[i];return '<button data-place="'+i+'" '+(!mode&&lv<l?'disabled':'')+'><span class="vista place'+i+'"></span><b>'+n+'</b><em>'+(i===place&&mode===freeMode?'Di sini':mode?'Pilih lokasi':'Tahap '+l)+'</em><span>'+ids.map(j=>db[j][0]).join(' · ')+'</span></button>'}).join('')
 }
 $('modes').onclick=e=>{if(e.target.dataset.mode!=null){mode=!!+e.target.dataset.mode;list()}}
 $('destinations').onclick=e=>{
