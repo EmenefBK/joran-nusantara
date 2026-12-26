@@ -50,11 +50,11 @@ const tiers=['Biasa','Kurang biasa','Jarang','Epik','Legenda','Mitos']
 for(let [old,k] of [['Keli',1],['Lampam',3],['Patin',4]])if(d.log[old]){let n=db[k][0];d.log[n]=Math.max(d.log[n]||0,d.log[old]);delete d.log[old]}
 const targets=[[0,1,2,3,6,10,11,12,14,16,18,20,32,34],[0,1,2,3,10,11,13,14,17],[1,2,6,12,16,25],[0,3,6,10,11,16,19],[0,3,6,9,18,19,20],[1,2,5,18,20,34],[0,3,10,11,13,14],[0,3,10,11,18],[1,2,6,12],[0,3,6,10,11,16,19],[0,3,10,11,18,19],[2,6,8,9,16,17,19,23,25,27,35],[2,6,7,8,9,16,22,23,25,30],[6,7,9,16,19,22,23,25,30],[6,7,16,22],[2,25,32],[1,2,12,24,25,32],[1,2,4,12,27,32],[1,2,8,12,25],[1,2,8,12],[1,2,12,27],[1,2,7,8,12,27],[1,2,8,12],[6,9,19,30],[0,3,4,5,10,11,13,15,24,26,28,29],[3,4,5,13,15,26,28],[3,5,13,14,15,28,29,31,32],[3,4,13,14,15,28,32],[3,4,12,13,14,15,28],[4,5,12,13,14,15,21,26,27,28,29,31,32,33],[5,21,24,28,31,33],[5,15,21,24,28,31,32],[3,4,5,24,26,29],[5,20,21,26,29,33,34,35],[3,5,18,20,21,24,26,29,31,33,34,35,36],[5,18,20,21,33,34],[4,13,15,26,28,32],[3,4,10,13,14,15,28,32],[3,5,15,24,28,31],[3,4,13,15,26,28],[4,13,26,28,29,32],[4,5,26,27,29],[3,13,14,15,28,31,32],[3,4,15,21,24,28,33],[4,12,26,27,28,32],[4,5,15,24,26,29],[4,13,15,26,28],[4,5,15,26,27,32],[2,5,20,21,26,33,34,35],[4,26,27],[18,20,34,35,36],[6,9,16,22,30],[2,6,9,19,23,25,30],[6,7,9,16,22,23,30],[6,7,16,22],[6,7,16,22,30],[6,7,9,22,30],[7,9,19,23,30],[6,7,9,23,30],[7,9,19,23,30],[6,7,9,22,30],[6,7,9,30],[6,7,16,22],[7,8,9,23,30],[7,8,9,23,30],[6,7,16,22,25,30],[9,19,20,30],[7,8,9,23,30],[6,7,8,9,22,23,30],[2,7,8,9,23,25]];db.forEach((row,i)=>row[5]=targets.flatMap((t,j)=>t.includes(i)?[j]:[]));const pools=targets.map(list=>list.flatMap(i=>Array([22,15,9,5,2,1][db[i][4]]).fill(i)))
 function fishLog(){
-let trophies=db.slice(37).filter(([n])=>d.log[n]>0).length,count=db.slice(0,37).filter(([n])=>d.log[n]>0).length
-return '<div id="starbar"><b>★ '+count+'/37 ikan · '+trophies+'/6 lagenda</b> · '+(freeMode?'Bebas':'Kerjaya')+'<select id="starFilter" aria-label="Tapis tangkapan"><option value="all">Semua ikan</option><option value="legend">Lagenda</option><option value="won">Sudah ditangkap</option><option value="todo">Belum ditangkap</option></select></div><div id="album">'+db.map(([n,max,price,min,rank,ids],i)=>{
-let got=d.log[n]>0
-return '<details class="'+(rank===6?'legend ':'')+(got?'won':'todo')+'"><summary>'+portrait(n,true)+(got?'<span class="patch" title="Sudah ditangkap" aria-label="Sudah ditangkap">★</span>':'')+'<b>'+n+'</b><span>'+(rank===6?'◆ '+max+' kg · '+db[legends[i-37][2]][0]:got?'Rekod '+d.log[n].toFixed(2)+' kg':'Belum ditangkap')+'</span></summary><article>'+(rank===6?'Peluang 10% · '+legends[i-37][7]:tiers[rank]+' · '+min+'–'+max+' kg')+' · RM '+price+'/kg<small>LOKASI</small>'+places.filter(p=>p[2].includes(i)).map(p=>p[0]).join(', ')+'<small>UMPAN</small>'+ids.map(j=>baits[j]).join(', ')+'</article></details>'
-}).join('')+'</div><p id="emptyAlbum">Tiada ikan dalam pilihan ini.</p>'
+return '<div id="starbar"><b>★ '+db.filter(([n])=>d.log[n]).length+'/57</b><select id="starFilter"><option value="all">Semua</option><option value="won">Sudah ditangkap</option><option value="todo">Belum ditangkap</option></select></div><div id="groups">'+['Ikan','Ikan Lagenda','Udang','Udang Lagenda'].map((v,k)=>'<button data-group="'+k+'">'+v+'</button>').join('')+'</div><div id="album">'+db.map(([n,max,price,min,rank,ids],i)=>{
+let got=d.log[n]>0,group=i<37?0:i<43?1:i<51?2:3
+let hint=rank===6?'Peluang 10% · '+(i<43?legends[i-37][7]:i===53?'00:00–02:59':'Sepanjang hari'):tiers[rank]+' · '+weight(min)+' – '+weight(max)
+return '<details data-kind="'+group+'" class="'+(rank===6?'legend ':'')+(got?'won':'todo')+'"><summary>'+portrait(n,true)+(got?'<span class="patch" title="Sudah ditangkap">★</span>':'')+'<b>'+n+'</b><span>'+(rank===6?'◆ '+weight(max)+(i<43?' · '+db[legends[i-37][2]][0]:''):got?'Rekod '+weight(d.log[n]):'Belum ditangkap')+'</span></summary><article>'+hint+' · RM '+price+'/kg<small>LOKASI</small>'+places.filter(p=>p[2].includes(i)).map(p=>p[0]).join(', ')+'<small>UMPAN</small>'+ids.map(j=>baits[j]).join(', ')+'</article></details>'
+}).join('')+'</div><p id="emptyAlbum">Tiada tangkapan dalam pilihan ini.</p>'
 }
 const places=[
 ['Sungai Kampung',1,[0,11,1,6,3,10],0x375445,1],
@@ -82,14 +82,43 @@ db.push([n,w,db[base][2]*2,w,6,[bait]])
 places[loc][2].push(37+k)
 targets[bait].push(37+k)
 })
+
+const shrimp=()=>d.set[0]>=12
+const weight=w=>w<1?Math.round(w*1000)+' g':w.toFixed(2)+' kg'
+places.push(['Lubuk Jenggo · Teluk Intan',1,[0,1,3,6,11],0x716044,.74])
+baits.push('Jantung ayam','Isi ikan','Perumpun','Umpun-umpun nipah','Anak udang','Udang beras')
+while(targets.length<baits.length){targets.push([]);pools.push([])}
+const jenggo=[
+ ['Raja Jenggo',1500,6,72],['Sepit Emas',1200,4,70],['Sang Maharaja',2000,9,73],
+ ['Puteri Kristal',900,8,17],['Panglima Merah',1300,5,18],['Jenggo Bayangan',1800,7,71]]
+const prawns=[
+ ['Udang Beras',5,20,0,[1,16,75]],['Udang Sungai',10,50,0,[1,5,17,74]],
+ ['Udang Sawah',10,40,0,[5,16,75]],['Udang Batu',20,100,1,[17,71,72]],
+ ['Udang Galah',50,300,1,[1,18,70,71,72,73,74,75]],['Udang Galah Sepit Biru',200,500,2,[17,72,73]],
+ ['Udang Galah Sepit Oren',150,400,2,[18,70,74]],['Udang Galah Gergasi',400,800,3,[71,72,73]]]
+prawns.forEach(([n,min,max,t,food],k)=>{
+ const ids=[0,...food]
+ db.push([n,max/1000,[120,160,260,420][t],min/1000,t,ids])
+ for(const b of ids){targets[b].push(43+k);pools[b].push(...Array([22,12,4,1][t]).fill(43+k))}
+})
+;[[0,1,2,4],[0,1,2],[1,3,4],[1,3,4],[1,4,6,7],[3,4,6],[1,4,5,7],[0,2,4,7],[1,3,5],[3,4,5,7],[0,1,2,3,4,5,6,7]].forEach((list,i)=>places[i][2].push(...list.map(k=>43+k)))
+jenggo.forEach(([n,g,loc,b],k)=>{
+ db.push([n,g/1000,950,g/1000,6,[b]])
+ targets[b].push(51+k);places[loc][2].push(51+k)
+})
 function strikeFish(pool){
+if(shrimp()){
+ let k=jenggo.findIndex(([,g,l,b],i)=>place===l&&+d.bait===b&&(i!==2||d.hour<3))
+ if(k>=0&&Math.random()<.1)return db[51+k]
+ return db[pool[Math.floor(Math.random()*pool.length)]]
+}
 let special=legends.findIndex(([n,w,base,loc,bait,from,to])=>place===loc&&+d.bait===bait&&d.hour>=from&&d.hour<to)
 if(special>=0&&Math.random()<.1)return db[37+special]
 return db[pool[Math.floor(Math.random()*pool.length)]]
 }
 
 let career=d,freeMode=false,freeData=null,place=d.place||0
-const localFish=(list)=>list.filter(id=>places[place][2].includes(id))
+const localFish=(list)=>list.filter(id=>(id>=43)===shrimp()&&places[place][2].includes(id))
 function openPlaces(){
 if(state!=='idle'||$('pop').open)return
 let mode=freeMode
@@ -115,14 +144,18 @@ addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat&&!e.metaKey&&!e.ctr
 let gear=()=>d.set[1],save=()=>{if(freeMode)return;try{localStorage.joran1=JSON.stringify(d)}catch{$('stats').title='Simpanan tidak tersedia'}}
 function refresh(){
 $('money').textContent='RM '+d.cash.toFixed(2)+'  ·  TAHAP '+(1+Math.floor(d.xp/100))+'  ·  '+d.xp+' XP'
-$('stats').innerHTML='<small>REKOD PERIBADI</small>'+Math.max(0,...Object.values(d.log)).toFixed(2)+' kg　 ·　'+Object.keys(d.log).length+' / 43 tangkapan unik'
+$('stats').innerHTML='<small>REKOD PERIBADI</small>'+weight(Math.max(0,...Object.values(d.log)))+'　 ·　'+Object.keys(d.log).length+' / 57 tangkapan unik'
 save()}
 const rods=['Buluh Kampung','Buluh Terpilih','Joran Fibreglass','Joran Teleskopik','Spinning Basic','Spinning Pro','Baitcasting Rod','Carbon Fibre Rod','Heavy Duty Rod','Extreme Carbon Rod','Joran Raja Sungai','Joran Lagenda Nusantara']
 const reels=['Tiada Kekili','Kekili Plastik','Kekili Asas','Spinning 1000','Spinning 2500','Spinning 4000','Baitcaster Basic','Baitcaster Pro','Spinning Heavy Duty','Monster Reel','Raja Sungai Reel']
 const kitNames=[rods,reels],prices=[[0,30,100,200,350,700,1200,2000,4000,7500,15000,30000],[0,25,80,150,300,600,900,1800,3000,6000,12000]]
 const powerKg=[2,4,6,8,10,15,18,25,35,45,50,60],dragKg=[0,2,4,5,8,12,15,20,25,35,45]
 const shaftColors=[0xb38a46,0xe3a040,0xef3722,0xb6c2c7,0x125a9e,0xffefce,0xb11818,0x56575e,0x74834b,0x156eef,0x138a67,0x982d41],reelColors=[0,0xdd2818,0x222934,0x3373ac,0xcf942f,0xcb3023,0x313139,0xde1e2a,0x787943,0xfe731a,0x008956]
-function matches(r,k){return r<2?k===0:k>0&&(r>=7||(r===6)===(k===6||k===7))}
+rods.push('Joran Udang Buluh','Joran Udang Fibreglass','Joran Udang Ultra Light','Joran Jenggo Carbon','Joran Sepit Biru Pro','Joran Maharaja Jenggo')
+prices[0].push(20,60,150,350,800,2500)
+powerKg.push(.5,.8,1,1.5,2,3)
+shaftColors.push(0xc38941,0xef6421,0xeeeecc,0x175783,0x2849aa,0xb89245)
+function matches(r,k){return r===12||r<2?k===0:k>0&&(r>=7||(r===6)===(k===6||k===7))}
 if(!d.inventory){
 let old=d.level>=1
 d.inventory=[[0],[0]]
@@ -131,31 +164,47 @@ if(d.level>=2)d.inventory[0].push(7)
 d.set=[d.inventory[0].at(-1),d.inventory[1].at(-1)]
 }
 const rating=()=>powerKg[d.set[0]],drag=()=>dragKg[d.set[1]]
-function kitPhoto(i){
+function kitPhoto(i,isRod){if(isRod&&i>=12)i+=12
 let k=Math.floor(i/6),row=Math.floor(i%6/2),cut=k===3?[0,468,991,1536]:[0,512,1024,1536],h=cut[row+1]-cut[row]
 return '<span class="photo kit'+k+'" style="background-size:200% '+(153600/h)+'%;background-position:'+i%2*100+'% '+(100*cut[row]/(1536-h))+'%"></span>'}
 function syncSet(){
-$('rod').innerHTML=kitPhoto(d.set[0])+'<span>'+rods[d.set[0]]+'<br>'+reels[d.set[1]]+'</span>'
+floatLabel()
+$('switchRod').textContent=shrimp()?'Udang · Tukar ke ikan':'Ikan · Pancing udang'
+if(!localFish(targets[d.bait]||[]).length)equip(targets.findIndex(row=>localFish(row).length))
+$('rod').innerHTML=kitPhoto(d.set[0],true)+'<span>'+rods[d.set[0]]+'<br>'+reels[d.set[1]]+'</span>'
 build();refresh()
 reel.traverse(m=>{if(m.isMesh&&m.material.metalness>.7){if(!m.userData.base)m.userData.base=m.material.color.clone();m.material.color.copy(m.userData.base);if(m.userData.base.r>m.userData.base.b*1.2)m.material.color.setHex(reelColors[d.set[1]])}})
 }
-function tackle(){
+$('place').insertAdjacentHTML('afterend','<button id="switchRod"></button>')
+$('switchRod').onclick=()=>tackle(true)
+function tackle(swap=false){
 if(state!=='idle'||$('pop').open)return
 let pick=d.set.slice(),tab=0
+if(swap===true)pick=shrimp()?(d.lastFish||[0,0]):(d.lastPrawn||[12,0])
 modal('<section id="kit"><div class="bagtop"><strong>Kedai Pak Mat</strong><b>RM '+d.cash.toFixed(2)+'</b><button id="quitKit">Tutup</button></div><div id="ktabs"></div><div id="stock"></div><div id="checkout"></div></section>')
 $('quitKit').onclick=()=>$('pop').close()
 function draw(){
-$('ktabs').innerHTML=['Joran · 12','Kekili · 11','Catalog Si Pemancing'].map((s,i)=>'<button data-t="'+i+'" class="'+(tab===i?'gold':'')+'">'+s+'</button>').join('')
-$('stock').innerHTML=tab===2?fishLog():kitNames[tab].map((s,i)=>'<button data-g="'+i+'" aria-pressed="'+(pick[tab]===i)+'">'+kitPhoto(tab*12+i)+s+'<em>'+(tab?(i?'Drag '+dragKg[i]+' kg':'Tali tetap'):'Kuasa '+powerKg[i]+' kg')+'</em><b>'+(d.set[tab]===i?'Dipasang':d.inventory[tab].includes(i)?'Dimiliki':'RM '+prices[tab][i])+'</b></button>').join('')
+$('ktabs').innerHTML=['Joran · 18','Kekili · 11','Catalog Si Pemancing'].map((s,i)=>'<button data-t="'+i+'" class="'+(tab===i?'gold':'')+'">'+s+'</button>').join('')
+$('stock').innerHTML=tab===2?fishLog():kitNames[tab].map((s,i)=>'<button data-g="'+i+'" aria-pressed="'+(pick[tab]===i)+'">'+kitPhoto(tab*12+i,!tab)+s+'<em>'+(tab?(i?'Drag '+dragKg[i]+' kg':'Tali tetap'):'Kuasa '+powerKg[i]+' kg')+'</em><b>'+(d.set[tab]===i?'Dipasang':d.inventory[tab].includes(i)?'Dimiliki':'RM '+prices[tab][i])+'</b></button>').join('')
 $('stock').className=tab===2?'':'cards'
 let cost=pick.reduce((a,id,t)=>a+(d.inventory[t].includes(id)?0:prices[t][id]),0),valid=matches(...pick)
 $('checkout').innerHTML=tab===2?'':('<div>'+rods[pick[0]]+' · '+reels[pick[1]]+'<br><b>'+(valid?(cost>d.cash?'Baki tidak cukup · ':'')+'Jumlah RM '+cost:(pick[0]<2?'Buluh menggunakan tali tetap.':pick[0]===6?'Pilih Baitcaster Basic atau Pro.':!pick[1]?'Pilih kekili untuk joran ini.':'Gunakan Baitcasting Rod atau joran karbon ke atas.'))+'</b></div><button id="install" class="gold" '+(!valid||cost>d.cash?'disabled':'')+'>'+(cost?'Beli & pasang':'Pasang')+'</button>')
-if(tab===2)$('starFilter').onchange=e=>{for(let item of $('album').children)item.hidden=e.target.value!=='all'&&!item.classList.contains(e.target.value);$('stock').scrollTop=0}
+if(tab===2){
+ let group=shrimp()?2:0
+ function filter(){
+ let value=$('starFilter').value
+ for(let el of $('groups').children)el.classList.toggle('gold',+el.dataset.group===group)
+ for(let item of $('album').children)item.hidden=+item.dataset.kind!==group||value!=='all'&&!item.classList.contains(value)
+ $('stock').scrollTop=0}
+ $('groups').onclick=e=>{if(e.target.dataset.group){group=+e.target.dataset.group;filter()}}
+ $('starFilter').onchange=filter;filter()
+}
 if(tab!==2)$('install').onclick=()=>{
 if(!valid||cost>d.cash)return
 d.cash=+(d.cash-cost).toFixed(2)
 pick.forEach((id,t)=>{if(!d.inventory[t].includes(id))d.inventory[t].push(id)})
-d.set=pick.slice();syncSet();$('pop').close()}
+d[shrimp()?'lastPrawn':'lastFish']=d.set.slice()
+d.set=pick.slice();syncSet();idle(shrimp()?'Tunggu tarikan kedua · Klik kiri perlahan':'Tahan klik kanan untuk baling');$('pop').close()}
 }
 $('ktabs').onclick=e=>{if(e.target.dataset.t){tab=+e.target.dataset.t;draw();$('stock').scrollTop=0}}
 $('stock').onclick=e=>{let b=e.target.closest('[data-g]');if(!b)return
@@ -169,8 +218,10 @@ draw()}
 $('rod').onclick=$('shop').onclick=tackle
 
 const categories=['Semula jadi','Unggas','Tradisional','Bancuhan','Gewang moden']
-function category(i){return [18,24,39,51,70].findIndex(n=>i<n)}
+function category(i){if(i>=70)return i===70?1:0;return [18,24,39,51,70].findIndex(n=>i<n)}
 function icon(i){
+if(i>=74)i=11
+if(i>=70)return '<span class="photo atlas6" style="background-size:200% 200%;background-position:'+i%2*100+'% '+(i>=72?100:0)+'%"></span>'
 let k=Math.floor(i/12),cols=k===5?2:3,rows=k===5?5:4
 return '<span class="photo atlas'+k+'" style="background-size:'+cols*100+'% '+rows*100+'%;background-position:'+((i%cols)*100/(cols-1))+'% '+(Math.floor((i%12)/cols)*100/(rows-1))+'%"></span>'}
 function equip(i){
@@ -180,12 +231,12 @@ equip(baits[d.bait]?d.bait:0)
 function openBaits(){
 if(state!=='idle'||$('pop').open)return
 let chosen=+d.bait
-modal('<div id="bag"><div class="bagtop"><strong>Bekas umpan</strong><button id="done">Tutup</button></div><div class="filters"><input id="findBait" placeholder="Cari umpan atau ikan…" aria-label="Cari umpan atau ikan"><select id="kind" aria-label="Kategori"><option value="-1">Semua kategori</option>'+categories.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></div><div id="count"></div><div id="tiles"></div><div id="detail"></div></div>')
+modal('<div id="bag"><div class="bagtop"><strong>Bekas umpan</strong><button id="done">Tutup</button></div><div class="filters"><input id="findBait" placeholder="Cari umpan atau tangkapan…" aria-label="Cari umpan atau tangkapan"><select id="kind" aria-label="Kategori"><option value="-1">Semua kategori</option>'+categories.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></div><div id="count"></div><div id="tiles"></div><div id="detail"></div></div>')
 $('done').onclick=()=>$('pop').close()
 function draw(){
 let q=$('findBait').value.toLowerCase().trim(),k=+$('kind').value
 let ids=baits.map((_,i)=>i).filter(i=>localFish(targets[i]).length&&(k<0||category(i)===k)&&[baits[i],...localFish(targets[i]).map(j=>db[j][0])].some(s=>s.toLowerCase().includes(q)))
-$('count').textContent=ids.length+ ' / 70 · '+places[place][0]
+$('count').textContent=ids.length+ ' pilihan · '+places[place][0]
 $('tiles').innerHTML=ids.map(i=>'<button data-id="'+i+'">'+icon(i)+baits[i]+'</button>').join('')||'Tiada padanan. Cuba nama lain.'
 show(ids.includes(chosen)?chosen:ids[0])
 $('tiles').scrollTop=0
@@ -193,7 +244,7 @@ $('tiles').scrollTop=0
 function show(i){
 chosen=i
 for(let el of $('tiles').children)el.setAttribute('aria-pressed',el.dataset.id==i)
-$('detail').innerHTML=i===undefined?'':icon(i)+'<div><b>'+baits[i]+'</b><small>IKAN SASARAN</small>'+localFish(targets[i]).map(j=>db[j][0]).join(', ')+'</div><button class="gold" id="useBait">Pasang</button>'
+$('detail').innerHTML=i===undefined?'':icon(i)+'<div><b>'+baits[i]+'</b><small>SASARAN</small>'+localFish(targets[i]).map(j=>db[j][0]).join(', ')+'</div><button class="gold" id="useBait">Pasang</button>'
 if(i!==undefined)$('useBait').onclick=()=>{equip(i);$('pop').close()}
 }
 $('tiles').onclick=e=>{let el=e.target.closest('button');if(el)show(+el.dataset.id)}
@@ -237,11 +288,16 @@ let gain=turns*(gear()?.73+drag()*.008:.82)
 if(fighting){
  started=true
  hp=Math.max(0,hp-dt*wind*26*force/(1+kg*.16))
+ if(shrimp())gain*=.64
  gain/=1+kg*.039/force
 }
 remaining=Math.max(fighting?landing+(hookAt-landing)*hp/100:landing,remaining-gain)
 }
 function meter(){
+if(shrimp()&&state==='wait'&&!held){
+ $('msg').textContent=age<1.35?'Batu ladung tenggelam…':'Umpan di dasar · Perhatikan hujung joran'
+ return
+}
 let label=gear()?'Karau':'Tarik tali'
 $('msg').textContent=remaining.toFixed(1)+' m · '+(held?label+'…':'Tahan klik kiri untuk '+label.toLowerCase())
 }
@@ -250,6 +306,7 @@ function press(){
 if($('pop').open)return
 if(state==='idle'){setZoom(1);change('charge','Lepaskan untuk baling','Lepaskan');power=0;held=true}
 else if(state==='wait')held=true
+else if(state==='bite'&&shrimp()&&age<1)idle('Terlalu awal! Tunggu tarikan kedua.')
 else if(state==='bite'){change('fight','Tahan klik kiri, lepas bila merah',gear()?'Karau':'Tarik tali');hp=100;stress=35;hookAt=remaining;started=false;wind=0;held=true}
 else if(state==='fight')held=true}
 function release(){
@@ -358,10 +415,10 @@ if(auto&&wet){
  goalY=castYaw-Math.atan2(offsetX,near)
  goalX=-Math.atan2(p.y-(fight?0:.04),Math.hypot(near,offsetX))+(closeLook?0:fight?.085:.06)
  if(!quietMotion){
- if(state==='bite')shake=-.016*Math.sin(age*26)*Math.exp(-age*4)
+ if(state==='bite'&&!shrimp())shake=-.016*Math.sin(age*26)*Math.exp(-age*4)
  if(fight){
  let tug=Math.min(1,.15+kg/52)*Math.min(1,stress/70)
- shake=.072*Math.sin(Math.PI*Math.min(1,age/.32))+tug*.007*Math.sin(age*18)
+ shake=(shrimp()?.015:.072)*Math.sin(Math.PI*Math.min(1,age/.32))+tug*.007*Math.sin(age*18)
  roll=tug*.005*Math.cos(age*12)
  }}
 }
@@ -385,49 +442,65 @@ if($('camMode').textContent!==status)$('camMode').textContent=status
 }
 
 function range(p){
+ if(shrimp())return 4+4*p
  let bank=Math.min(20,8+rating()*.64+drag()*.32)
  return Math.min(bank,clamp((10+12*p)*(1+pitch*1.65),5,18))
 }
 const sheets=["assets/fish/ikan-01.jpg","assets/fish/ikan-02.jpg","assets/fish/ikan-03.jpg","assets/fish/ikan-04.jpg","assets/fish/ikan-05.jpg","assets/fish/ikan-06.jpg","assets/fish/ikan-07.jpg","assets/fish/ikan-08.jpg","assets/fish/ikan-09.jpg","assets/fish/ikan-10.jpg","assets/fish/ikan-11.jpg","assets/fish/lagenda-01.jpg","assets/fish/lagenda-02.jpg"]
 const bounds=[[0,355,694,1027,1396,1774],[0,355,710,1064,1419,1774],[0,356,819,1254],[0,418,836,1254],[0,418,836,1254],[0,389,790,1254],[0,383,730,1254],[0,415,838,1254],[0,408,830,1254],[0,392,823,1254],[0,416,836,1254]
 ,[0,415,837,1254],[0,409,816,1254]]
+const firstPrawn=sheets.length
+sheets.push(...['kecil','galah','raja','puteri'].map(n=>'assets/udang/'+n+'.jpg'))
+bounds.push([0,360,724,1086,1448],[0,361,720,1084,1448],[0,419,817,1254],[0,416,830,1254])
 function portrait(name,card=false){
 let i=db.findIndex(item=>item[0]===name),sheet=i<10?Math.floor(i/5):2+Math.floor((i-10)/3),row=i<10?i%5:(i-10)%3
+if(i>=43){sheet=firstPrawn+(i<51?Math.floor((i-43)/4):2+Math.floor((i-51)/3));row=i<51?(i-43)%4:(i-51)%3}
 let cuts=bounds[sheet],total=cuts.at(-1),y=cuts[row]+1,h=cuts[row+1]-y-1
 if(card){
 let root=document.documentElement.style,key='--catch'+sheet
 if(!root.getPropertyValue(key))root.setProperty(key,'url('+sheets[sheet]+')')
-return '<span class="portrait" style="aspect-ratio:'+(i<10?887:total)+'/'+h+';background-image:var('+key+');background-size:100% '+(100*total/h)+'%;background-position:center '+(100*y/(total-h))+'%"></span>'
+return '<span class="portrait" style="aspect-ratio:'+(i<10?887:i>=43&&i<51?1086:total)+'/'+h+';background-image:var('+key+');background-size:100% '+(100*total/h)+'%;background-position:center '+(100*y/(total-h))+'%"></span>'
 }
-return '<div class="fishPic" style="aspect-ratio:'+(i<10?887:total)+'/'+h+'"><img alt="Ikan '+name+'" src="'+sheets[sheet]+'" style="transform:translateY(-'+(100*y/total)+'%)"></div>'
+return '<div class="fishPic" style="aspect-ratio:'+(i<10?887:i>=43&&i<51?1086:total)+'/'+h+'"><img alt="'+name+'" src="'+sheets[sheet]+'" style="transform:translateY(-'+(100*y/total)+'%)"></div>'
 }
 function land(){
 let [name,,rate]=fish,value=+(kg*rate).toFixed(2),xp=Math.ceil(10+kg*3)+(fish[4]===6?500:0)
 let firstCatch=!d.log[name];d.log[name]=Math.max(d.log[name]||0,kg);d.xp+=xp;refresh();idle()
-let art=portrait(name)+(fish[4]===6?'<small>◆ IKAN LAGENDA ◆</small>':'')+(firstCatch?'<small>★ BINTANG BAHARU</small>':'')
-modal(art+'<small>'+tiers[fish[4]].toUpperCase()+' · TANGKAPAN BERJAYA　+'+xp+' XP</small><h1>'+name+' · '+kg.toFixed(2)+' kg</h1><button class=gold id=sell>Jual RM '+value.toFixed(2)+'</button><button id=free>Lepaskan +10 XP</button>')
+let art=portrait(name)+(fish[4]===6?'<small>◆ '+(shrimp()?'UDANG':'IKAN')+' LAGENDA ◆</small>':'')+(firstCatch?'<small>★ BINTANG BAHARU</small>':'')
+modal(art+'<small>'+tiers[fish[4]].toUpperCase()+' · TANGKAPAN BERJAYA　+'+xp+' XP</small><h1>'+name+' · '+weight(kg)+'</h1><button class=gold id=sell>Jual RM '+value.toFixed(2)+'</button><button id=free>Lepaskan +10 XP</button>')
 $('sell').onclick=()=>{d.cash+=value;refresh();$('pop').close()}
 $('free').onclick=()=>{d.xp+=10;refresh();$('pop').close()}}
 function bar(x,c){return '<progress max=100 value="'+x+'" style="accent-color:'+c+'"></progress>'}
 function update(dt){
 age+=dt
 if(state==='charge'){power=Math.abs(Math.sin(age*1.75));$('bars').innerHTML=bar(power*100,'orange')}
-else if(state==='cast'&&age>.65)change('wait',d.floatOn===false?'Perhatikan tali…':'Perhatikan pelampung…',gear()?'Karau':'Tarik tali')
+else if(state==='cast'&&age>.65)change('wait',shrimp()?'Batu ladung tenggelam…':d.floatOn===false?'Perhatikan tali…':'Perhatikan pelampung…',gear()?'Karau':'Tarik tali')
 else if(state==='wait'){
 retrieve(dt,false);meter()
 if(remaining<=landing+.00001){idle('Umpan kembali ke jeti');return}
 if(age<=wait)return
 let pool=localFish(pools[$('bait').value]);fish=strikeFish(pool)
-kg=+(fish[3]+(fish[1]-fish[3])*Math.random()**2.4).toFixed(2)
-wind=0;change('bite',fish[4]===6?'★ LAGENDA · Klik kiri untuk sentap!':'Klik kiri untuk sentap!','SENTAP SEKARANG')}
+kg=+(fish[3]+(fish[1]-fish[3])*Math.random()**2.4).toFixed(shrimp()?3:2)
+wind=0
+if(shrimp()){change('bite','Getuan pertama… tunggu','Tunggu');return}
+change('bite',fish[4]===6?'★ LAGENDA · Klik kiri untuk sentap!':'Klik kiri untuk sentap!','SENTAP SEKARANG')}
+else if(state==='bite'&&shrimp()){
+ if(age>3.5)idle('Udang terlepas!')
+ else if(age>=1){$('msg').textContent=(fish[4]===6?'★ Lagenda · ':'')+'Tarikan kedua! Klik kiri untuk angkat';$('act').textContent='Angkat perlahan'}
+}
 else if(state==='bite'&&age>3)idle('Ikan terlepas! Cuba lagi.')
 else if(state==='fight'){
 retrieve(dt,true)
-if(started)stress+=dt*(held?(12+kg*1.24)/(1+rating()*.029+drag()*.047):-22)+dt*8*Math.sin(age*4)
+if(shrimp()&&started){
+ let rush=age%3.5>2.9
+ if(rush)remaining=Math.min(hookAt,remaining+dt*.85)
+ stress+=dt*((held?9+kg*5-rating()*2:-25)+(rush?22:0))
+}else if(started)stress+=dt*(held?(12+kg*1.24)/(1+rating()*.029+drag()*.047):-22)+dt*8*Math.sin(age*4)
 if(!started&&age>3)stress-=dt*10
 if(age<.32)$('msg').textContent='Tersangkut! · '+remaining.toFixed(1)+' m'
+else if(shrimp()&&stress>72)$('msg').textContent='Lepas klik kiri · Kurangkan tegangan'
 else meter()
-$('bars').innerHTML='Stamina ikan'+bar(hp,'#67ddad')+'Tegangan tali'+bar(stress,stress>75||stress<15?'tomato':'orange')
+$('bars').innerHTML=(shrimp()?'Stamina udang':'Stamina ikan')+bar(hp,'#67ddad')+'Tegangan tali'+bar(stress,stress>75||stress<15?'tomato':'orange')
 if(stress>=100||stress<=0)idle(stress>=100?'Tali putus! Lepaskan lebih awal.':'Tali kendur! Karau lebih awal.')
 else if(hp<=0&&remaining<=landing+.00001)land()
 }}
@@ -616,8 +689,8 @@ let grain=new T.CanvasTexture(wood);grain.anisotropy=4
 for(let m of S.children)if(m.geometry?.parameters?.width===4&&m.position.y===.42)m.material.map=grain
 
 let lastMirror=-1
-const panoramas=Array.from({length:10},(_,i)=>{let el=document.createElement('div');el.className='place'+i;document.body.append(el);let url=getComputedStyle(el).backgroundImage.slice(5,-2);el.remove();return url})
-const cuts=[[0,0],[0.03,0.03],[0.072,0.055],[0.04,0.04],[0.276,0.342],[0.05,0.115],[0.276,0.207],[0.026,0.025],[0.055,0.04],[0.065,0.04]]
+const panoramas=Array.from({length:places.length},(_,i)=>{let el=document.createElement('div');el.className='place'+i;document.body.append(el);let url=getComputedStyle(el).backgroundImage.slice(5,-2);el.remove();return url})
+const cuts=[[0,0],[0.03,0.03],[0.072,0.055],[0.04,0.04],[0.276,0.342],[0.05,0.115],[0.276,0.207],[0.026,0.025],[0.055,0.04],[0.065,0.04],[.035,.045]]
 
 let activeScene=null
 function applyPlace(){
@@ -644,7 +717,7 @@ function renderRiver(f,dawn){
 tint.value.setRGB(.065+.935*Math.min(1,f*3.4)+dawn*.36,.092+.908*Math.min(1,f*3.4)+dawn*.17,.16+.84*Math.min(1,f*3.4)+dawn*.05);uni.tick.value=t;uni.lightness.value=.18+f*.82+.34*dawn
 if(t-lastMirror>.15){
 lastMirror=t;mirror.copy(C);mirror.position.y*=-1;mirror.rotation.x=-C.rotation.x
-let hidden=[water,marker,hands,bob,leader,terminal,line,ring].filter(m=>m.visible)
+let hidden=[water,marker,hands,bob,sinker,leader,terminal,line,ring].filter(m=>m.visible)
 hidden.forEach(m=>m.visible=false);R.setRenderTarget(target);R.render(S,mirror);R.setRenderTarget(null);hidden.forEach(m=>m.visible=true)}
 }
 
@@ -687,7 +760,9 @@ function walk(dt){if(keys.has('KeyQ')||keys.has('KeyE'))freeLook()
 }
 
 function floatLabel(){
-let on=d.floatOn!==false,btn=$('floatToggle')
+let on=!shrimp()&&d.floatOn!==false,btn=$('floatToggle')
+btn.disabled=shrimp()
+if(shrimp()){btn.removeAttribute('aria-pressed');btn.textContent='Batu ladung · Dasar';return}
 btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'✓ Pelampung · P':'Tanpa pelampung · P'
 }
 $('floatToggle').onclick=()=>{
@@ -700,7 +775,9 @@ const lens=$('zoom'),ctxL=lens.getContext('2d'),tileCache=[],cards=new Map()
 let fitted=-1,focusRig=false
 $('rigSwitch').onclick=()=>{focusRig=!focusRig;$('lens').classList.toggle('wide',focusRig)}
 function loadBait(i){
-let n=Math.floor(i/12)
+let original=i
+if(i>=74)i=11
+let n=i>=70?6:Math.floor(i/12)
 if(!tileCache[n]){
 let pic=new Image(),el=document.createElement('div');el.className='atlas'+n;document.body.append(el)
 pic.src=getComputedStyle(el).backgroundImage.slice(5,-2);el.remove()
@@ -710,12 +787,12 @@ if(!pic.naturalWidth)return false
 let card=cards.get(i)
 if(!card){
 card=document.createElement('canvas');card.width=card.height=420
-let g=card.getContext('2d'),cols=n===5?2:3,w=pic.width/cols,h=pic.height/(n===5?5:4)
-let artificial=i>=51||i===23,ownHook=i>=55||i===23
+let g=card.getContext('2d'),cols=n>=5?2:3,w=pic.width/cols,h=pic.height/(n===6?2:n===5?5:4)
+let artificial=i>=51&&i<70||i===23,ownHook=i>=55&&i<70||i===23
 let side=artificial?358:251
 let tmp=document.createElement('canvas');tmp.width=tmp.height=side
 let c=tmp.getContext('2d')
-c.drawImage(pic,i%cols*w+2,Math.floor(i%12/cols)*h+2,w-4,h-4,0,0,side,side)
+c.drawImage(pic,i%cols*w+2,Math.floor((n===6?i-70:i%12)/cols)*h+2,w-4,h-4,0,0,side,side)
 let pixels=c.getImageData(0,0,side,side),data=pixels.data
 for(let k=0;k<data.length;k+=4){
 let r=data[k],green=data[k+1],b=data[k+2],teal=Math.min(green-r,b-r)
@@ -746,12 +823,43 @@ g.beginPath();g.moveTo(309,236);g.lineTo(311,209);g.lineTo(316,254);g.fillStyle=
 cards.set(i,card)
 }
 let c=lureCard.getContext('2d');c.clearRect(0,0,420,420);c.drawImage(card,0,0);lureTex.needsUpdate=true
-fitted=i;$('baitTitle').textContent=baits[i];return true
+fitted=original;$('baitTitle').textContent=baits[original];return true
+}
+const sinker=group(S)
+finish(soft(sinker,0x808789,0,-.047,0,.032,.052,.032),.74,.37)
+finish(obj(new T.TorusGeometry(.011,.003,8,20),0xadb4b8,0,.008,0,sinker),.8,.28)
+const settle=()=>state==='wait'?T.MathUtils.smoothstep(age,0,1.35):wetPhase()?1:0
+function bottomRig(g,k,wet){
+ const y=115+267*k, x=131-55*k, ax=165+63*k+4*Math.sin(t*3), ay=204+24*k
+ if(wet){
+  g.fillStyle='#67543e';g.fillRect(0,415,340,71)
+  for(let j=0;j<95;j++){
+   g.fillStyle=['#937c5f','#42392f','#705f47','#534833'][j%4]
+   g.beginPath();g.ellipse((j*97)%345,418+(j*37)%70,5+j%13,4+j%6,j*.07,0,Math.PI*2);g.fill()
+  }
+ }
+ g.strokeStyle='#d7e7d9';g.lineWidth=2;g.beginPath();g.moveTo(113,0);g.lineTo(x,y)
+ g.quadraticCurveTo(ax-37,y+33,ax,ay+4);g.stroke()
+ let metal=g.createLinearGradient(x-20,y,x+20,y)
+ ;['#252d31','#919d9f','#e0e6df','#697377','#202829'].forEach((c,i)=>metal.addColorStop(i/4,c))
+ g.strokeStyle=metal;g.lineWidth=5;g.beginPath();g.arc(x,y,6,0,Math.PI*2);g.stroke()
+ g.fillStyle=metal;g.beginPath();g.ellipse(x,y+23,19,25,0,0,Math.PI*2);g.fill()
+ g.drawImage(lureCard,ax-106,ay,212,212)
+}
+let flex=0
+function prawnLoad(){
+ if(state==='bite'){
+  const a=age%1, pulse=Math.sin(Math.PI*Math.min(1,a/.72))**2
+  return .045+(age>=1?.105:.015)+pulse*(.05+.045*Math.sin(age*32))
+ }
+ if(state==='fight')return .12+stress*.003+Math.min(kg,2)*.046+wind*(.105+.025*Math.sin(revs*6.28))+.045*Math.sin(age*11)
+ return state==='wait'?settle()*(.04+.15*wind):0
 }
 function drawRig(tip,active,casting,fight){
-let hasFloat=d.floatOn!==false
-if($('floatToggle').getAttribute('aria-pressed')!==String(hasFloat))floatLabel()
-bob.visible=leader.visible=hasFloat;terminal.visible=line.visible=true
+let bottom=shrimp(),hasFloat=!bottom&&d.floatOn!==false
+sinker.visible=bottom
+if(!bottom&&$('floatToggle').getAttribute('aria-pressed')!==String(hasFloat))floatLabel()
+bob.visible=hasFloat;leader.visible=hasFloat||bottom;terminal.visible=line.visible=true
 let i=Number(d.bait)
 if(fitted!==i&&!loadBait(i))return
 let wet=active&&!casting,move=wet&&held&&state!=='bite',tilt=move?.44:0
@@ -761,6 +869,14 @@ bob.rotation.set(0,active?castYaw:yaw,.045*Math.sin(t*3)+(move?.19:0),'YXZ')
 let point=bob.localToWorld(new V(0,-.116,0))
 let swing=tilt+.055*Math.sin(t*(move?6:2))
 terminal.position.set(Math.sin(swing)*.55,-.55*Math.cos(swing),-(move?.19:0)).applyAxisAngle(upAxis,active?castYaw:yaw).add(point)
+if(bottom){
+ let k=settle(),depth=1.15+.19*remaining
+ point.copy(bob.position)
+ if(wet)point.y=-(depth-.1)*k
+ sinker.position.copy(point)
+ terminal.position.set(.04*Math.sin(t*3),-.55+.66*k,-.53*k).applyAxisAngle(upAxis,active?castYaw:yaw).add(point)
+ swing*=1-k
+}
 hookSprite.center.set(.5,.97);hookSprite.material.rotation=swing
 let attr=leader.geometry.attributes.position
 attr.setXYZ(0,point.x,point.y,point.z);attr.setXYZ(1,...terminal.position.toArray());attr.needsUpdate=true
@@ -769,6 +885,7 @@ g.clearRect(0,0,w,h)
 let rise=state==='bite'?50+Math.sin(t*15)*15:fight?25:Math.sin(t*3)*4
 let x=170-tilt*60,y=94+rise,ax=170+tilt*100+Math.sin(t*2)*7,ay=227+rise*.6
 let grad=g.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#456d69');grad.addColorStop(.27,'#1e5256');grad.addColorStop(1,'#041e27');g.fillStyle=grad;g.fillRect(0,0,w,h)
+if(bottom)return bottomRig(g,settle(),wet)
 g.lineWidth=2;g.strokeStyle='#dceaddcb';g.beginPath();g.moveTo(115,0);if(hasFloat)g.lineTo(x,y);g.lineTo(ax,ay+4);g.stroke()
 if(hasFloat){g.save();g.translate(x,y);g.rotate(tilt*.65+.05*Math.sin(t*3))
 g.fillStyle='#ffe432';g.fillRect(-4,-81,8,139);g.fillStyle='#ff2710';g.fillRect(-4,-70,8,38)
@@ -789,15 +906,17 @@ S.background=new T.Color(0x152842).lerp(new T.Color(0x80d5ed),Math.min(1,f*3.4))
 S.fog.color.copy(S.background).lerp(new T.Color(0xfff2d3),.38*f);sun.intensity=f*2.1;sky.intensity=.56+f*1.48+dawn;sun.intensity+=1.18*dawn;sun.position.set(-8,7,5)
 disk.visible=false;disk.position.set(-11,7+Math.abs(Math.sin(u))*9,-42);disk.material.color.set(f?0xffefac:0xeefaff)
 let fight=state==='fight',casting=state==='cast',active=fight||casting||state==='wait'||state==='bite',a=casting?age/.65:1
-bob.visible=line.visible=active;ring.visible=active&&!casting
+bob.visible=line.visible=active;ring.visible=active&&!casting&&(!shrimp()||state==='wait'&&age<.65)
 let lateral=sidePull()
 bob.position.set(lateral,casting?1.6*(1-a)+3*Math.sin(a*Math.PI):.043+.013*Math.sin(t*4)+(state==='bite'?-.22+.14*Math.sin(t*15):0),casting?-1-(dist-1)*a:-remaining).applyAxisAngle(upAxis,castYaw)
 bob.position.add(origin);bob.visible=active&&!fight; if(fight)bob.position.y=.015
 ring.position.set(bob.position.x,.06,bob.position.z);ring.scale.setScalar(fight?.22+(age*1.25)%.86:.12+(t*.5)%.8)
-let w=Math.min(1.48,C.aspect),bend=fight?stress*.0055/(1+rating()*.012)+.12*Math.sin(Math.PI*Math.min(1,age/.32)):0,raise=state==='charge'?power:casting?(1-a)*Math.cos(a*5):0
+flex+=((shrimp()?prawnLoad():0)-flex)*(1-Math.exp(-dt*(state==='bite'?38:13)))
+let w=Math.min(1.48,C.aspect),bend=shrimp()?0:fight?stress*.0055/(1+rating()*.012)+.12*Math.sin(Math.PI*Math.min(1,age/.32)):0,raise=state==='charge'?power:casting?(1-a)*Math.cos(a*5):0
 start.set(w*.369,1.99+.08*raise+.02*Math.sin(t*2)+bend*.18,2.84)
-end.set(.19*w,2.69+(state==='bite'&&d.floatOn===false?-.17+.12*Math.sin(age*24):0)+(fight?.66*Math.sin(Math.PI*Math.min(1,age/.32)):0)+.03*Math.sin(t*2)+bend+raise*1.46,-.2+raise*.64)
-start.add(offset);end.add(offset);start.x+=.02*sway*Math.sin(stride*.5);start.y-=.18*sway;end.y-=.68*sway;let dir=end.clone().sub(start);dir.y+=bend*1.8
+end.set(.19*w,2.69+(!shrimp()&&state==='bite'&&d.floatOn===false?-.17+.12*Math.sin(age*24):0)+(fight?(shrimp()?.15:.66)*Math.sin(Math.PI*Math.min(1,age/.32)):0)+.03*Math.sin(t*2)+bend+raise*1.46,-.2+raise*.64)
+if(shrimp()){end.y-=flex;end.z+=flex*flex*.25}
+start.add(offset);end.add(offset);start.x+=.02*sway*Math.sin(stride*.5);start.y-=.18*sway;end.y-=.68*sway;let dir=end.clone().sub(start);dir.y+=shrimp()?flex:bend*1.8
 rig.position.copy(start);rig.quaternion.setFromUnitVectors(new V(0,0,-1),dir.normalize())
 seat.visible=reel.visible=!!gear();reachHand+=((active&&!casting?1:0)-reachHand)*(1-Math.exp(-dt*12))
 left.visible=reachHand>.01
@@ -813,7 +932,9 @@ let armDirection=elbow.clone().sub(forearm.position)
 forearm.quaternion.setFromUnitVectors(axis,armDirection.clone().normalize())
 forearm.scale.setScalar(.81)
 let prev=start
-segments.forEach((m,i)=>{let k=(i+1)/10,v=start.clone().lerp(end,k);v.y+=bend*2*k*(1-k);m.position.lerpVectors(prev,v,.5);m.scale.y=v.distanceTo(prev)*1.015;m.quaternion.setFromUnitVectors(new V(0,1,0),v.clone().sub(prev).normalize());prev=v
+segments.forEach((m,i)=>{let k=(i+1)/10,v=start.clone().lerp(end,k);v.y+=bend*2*k*(1-k)
+if(shrimp()){v.y+=flex*(k-k**3);v.z-=flex*flex*.25*(k-k**4)}
+m.position.lerpVectors(prev,v,.5);m.scale.y=v.distanceTo(prev)*1.015;m.quaternion.setFromUnitVectors(new V(0,1,0),v.clone().sub(prev).normalize());prev=v
 if(i%2){let g=guides[(i-1)/2];g.visible=!!gear();g.position.copy(v);g.position.y-=.032-i*.0016}})
 let tip=hands.localToWorld(end.clone())
 if(casting){let a0=tip.clone().add(new V(0,-1.13,0));bob.position.lerp(a0,(1-a)**3)}
@@ -822,7 +943,7 @@ if(!line.userData.curve){
 line.userData.curve=true;line.geometry.dispose();line.geometry=new T.BufferGeometry()
 line.geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(17*3),3))
 line.material.transparent=true;line.material.opacity=.8}
-let lineEye=d.floatOn===false?terminal.position:bob.localToWorld(new V(0,.15,0));let cord=line.geometry.attributes.position
+let lineEye=shrimp()?sinker.position:d.floatOn===false?terminal.position:bob.localToWorld(new V(0,.15,0));let cord=line.geometry.attributes.position
 for(let j=0;j<=16;j++){
 let q=j/16,v=tip.clone().lerp(lineEye,q)
 v.y-=(active?Math.min(.37,remaining*.024):.009)*(fight?.08:held?.25:1)*4*q*(1-q)
@@ -830,7 +951,7 @@ cord.setXYZ(j,v.x,v.y,v.z)}
 cord.needsUpdate=true;line.frustumCulled=false
 sun.target.position.copy(hands.localToWorld(rig.position.clone()))
 sun.position.set(-4,7,2).add(sun.target.position)
-if(document.body.classList.contains('clean')&&!active)bob.visible=line.visible=terminal.visible=leader.visible=hands.visible=false
+if(document.body.classList.contains('clean')&&!active)sinker.visible=bob.visible=line.visible=terminal.visible=leader.visible=hands.visible=false
 renderRiver(f,dawn)
 R.render(S,C);requestAnimationFrame(frame)}
 frame()
