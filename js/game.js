@@ -620,8 +620,12 @@ finish(tube(p,skin,a,at(.53),.066,.083),0,.62,pores)
 finish(tube(p,cloth,at(.36),b,.093,.138),.04,.78,weave)
 for(let [k,c,r,l] of [[.14,dark,.076,.16],[.18,0x434a46,.078,.012],[.26,0x454749,.08,.012],[.29,0x151920,.09,.08],[.4,brass,.099,.009],[.42,0x102b32,.101,.042],[.47,0x548078,.104,.012],[.54,cloth,.11,.034],[.65,0x193739,.118,.025]])finish(tube(p,c,at(k),at(k+l),r,r+.002),c===brass?.72:.05,.58,c===brass?null:weave)}
 sleeve(rig,new V(.077,-.017,.043),new V(.59,-.33,.55))
-let left=group(reel),grip=group(left);grip.rotation.y=Math.PI/2;hand(grip,-1)
-const forearm=group(reel),wrist=new V(-.005,-.018,.073),elbow=new V(-.52,-.37,.49),axis=elbow.clone().sub(wrist).normalize()
+let left=group(reel),grip=group(left);grip.rotation.y=Math.PI/2
+const glove=hand(grip,-1)
+glove.scale.set(-.83,.84,.87)
+const knobCenter=new V(-.135,.107,0)
+let visualTurns=0
+const forearm=group(reel),wrist=new V(-.041,-.01,.072),elbow=new V(-.52,-.37,.49),axis=elbow.clone().sub(wrist).normalize()
 sleeve(forearm,new V(),elbow.clone().sub(wrist))
 
 syncSet()
@@ -991,18 +995,30 @@ end.set(.19*w,2.69+(!shrimp()&&state==='bite'&&d.floatOn===false?-.17+.12*Math.s
 if(shrimp()){end.y-=flex;end.z+=flex*flex*.25}
 start.add(offset);end.add(offset);start.x+=.02*sway*Math.sin(stride*.5);start.y-=.18*sway;end.y-=.68*sway;let dir=end.clone().sub(start);dir.y+=shrimp()?flex:bend*1.8
 rig.position.copy(start);rig.quaternion.setFromUnitVectors(new V(0,0,-1),dir.normalize())
-seat.visible=reel.visible=!!gear();reachHand+=((active&&!casting?1:0)-reachHand)*(1-Math.exp(-dt*12))
-left.visible=reachHand>.01
-crank.rotation.x=-revs*Math.PI*2
-rotor.rotation.z=revs*Math.PI*2*4.8
-spool.position.z=.012*Math.sin(revs*Math.PI*.85)
-let ca=crank.rotation.x
-left.position.set(-.147-(1-reachHand)*.34,.107*Math.cos(ca)-(1-reachHand)*.48,.107*Math.sin(ca)+(1-reachHand)*.2)
-left.scale.setScalar(.81);left.rotation.z=-.13*Math.sin(ca);grip.rotation.x=.18*Math.cos(ca)
+seat.visible=reel.visible=!!gear()
+reachHand=clamp(reachHand+(active&&!casting?1:-1)*dt*3.6,0,1)
+const reach=reachHand*reachHand*(3-2*reachHand)
+left.visible=reach>0
+// Smooth the start and stop without changing the amount of line retrieved.
+visualTurns+=(revs-visualTurns)*(1-Math.exp(-dt*18))
+const phase=visualTurns*Math.PI*2
+const ca=-phase+.052*Math.sin(phase*2)
+crank.rotation.x=ca
+rotor.rotation.z=-ca*4.8
+spool.position.z=-.012*Math.sin(ca*.425)
+// Follow the knob in reel space. Only roll the palm around its axle.
+left.position.copy(knobCenter).applyQuaternion(crank.quaternion).add(crank.position)
+left.position.x-=(1-reach)*.34
+left.position.y-=(1-reach)*.48
+left.position.z+=(1-reach)*.2
+left.scale.setScalar(.81)
+left.rotation.set(.08+.19*Math.cos(ca)-.09*Math.sin(ca),0,0)
 forearm.visible=left.visible
 forearm.position.copy(wrist).multiplyScalar(.81).applyQuaternion(left.quaternion).add(left.position)
-let armDirection=elbow.clone().sub(forearm.position)
-forearm.quaternion.setFromUnitVectors(axis,armDirection.clone().normalize())
+const armDirection=elbow.clone().sub(forearm.position)
+armDirection.y+=.036*Math.cos(ca-.45)
+armDirection.z+=.045*Math.sin(ca-.45)
+forearm.quaternion.setFromUnitVectors(axis,armDirection.normalize())
 forearm.scale.setScalar(.81)
 let prev=start
 segments.forEach((m,i)=>{let k=(i+1)/10,v=start.clone().lerp(end,k);v.y+=bend*2*k*(1-k)
